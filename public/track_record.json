@@ -235,7 +235,7 @@
   "date": "2026-12-03",
   "prediction": "DOWN",
   "probability_up": 0.475,
-  "source": "backtest",
+  "source": "live",
   "actual": null,
   "correct": null
  }
