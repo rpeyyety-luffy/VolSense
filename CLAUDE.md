@@ -71,4 +71,23 @@ No Streamlit. Python does the AI; the website only displays results.
   (VIX + dashed 20-day average, Calm/Normal/High-fear zones from 2015+ quartiles, 1M/3M/6M, hover, data table).
   daily_update.py now also writes "history" (126 days) and "zones" into prediction.json.
   Layout: 2 columns on wide screens (content left, sticky "Ask VolSense" chat right, 3 example questions);
-  under 900px one column + floating "Ask AI" button that jumps to the chat. Ideas for later: chat memory / agent with tools, history chart, tune signal_strength cut-offs.
+  under 900px one column + floating "Ask AI" button that jumps to the chat.
+- Professional polish (local, NOT pushed yet): Inter font + tabular numbers, top bar (logo + "Live · Updated" badge),
+  prediction card with arrow, strength badge and probability bar, "i" tooltips on tiles, chat bubbles + typing dots,
+  shimmer loading placeholders, "How VolSense works" section with test results, full footer with GitHub link,
+  favicon.svg + og-image.png share preview (meta tags in index.html).
+- Market clock + dark mode (local, NOT pushed yet): public/market-clock.js = live IST clock, NSE Open / Pre-open / Closed
+  + countdown (9:15 AM-3:30 PM). NSE_HOLIDAYS list at the top must be filled from NSE's official calendar.
+  Dark mode: same CSS variable names with dark values; toggle button in the top bar, follows the device on first
+  visit, choice saved in localStorage; chart reads its colours from CSS and redraws on "themechange".
+- 3D forest (local, NOT pushed yet): model.py predict_today() also returns tree_probs (each of the 300 trees'
+  own P(VIX up)), trees_up, trees_total. Average of tree_probs == probability_up. public/forest.js draws 300
+  3D trees (blue = leans DOWN, grey = unsure, orange = leans UP; red/green failed the colour-blind check).
+  Hidden until built, so a missing field or no 3D support hides it quietly.
+- Track record + feature importance (local, NOT pushed yet):
+  track_record.py keeps public/track_record.json (last 60 calls). daily_update.py adds today's LIVE call and fills
+  results 5 trading days later. Back-filled 30 days walk-forward (retrained per day on data known that day, "backtest").
+  First back-fill: 17/25 right vs 14/25 for always-DOWN. daily.yml also commits track_record.json.
+  model.py returns feature_importance. Top signals: Nifty volatility 20d 20.7%, Nifty 5d return 18.8%;
+  vix_vs_avg20 only 10.7% (my early guess that it was most important was WRONG).
+  Website: "Track record" card (track.js) and "Inside the model" card = forest + importance bar chart (importance.js). Ideas for later: chat memory / agent with tools, history chart, tune signal_strength cut-offs.

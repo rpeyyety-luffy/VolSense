@@ -17,6 +17,7 @@ import pandas as pd
 from data import build_dataset, save_dataset, CSV_PATH as MARKET_CSV
 from features import build_features, save_features
 from agent import explain_prediction, FALLBACK_TEXT
+from track_record import load_log, record_live, fill_outcomes, save_log
 
 OUTPUT_JSON = os.path.join("public", "prediction.json")
 HISTORY_DAYS = 126   # about 6 months of trading days, for the website's VIX chart
@@ -81,6 +82,12 @@ def main():
     result = explain_prediction()
     result = keep_last_good_explanation(result, load_previous())
     result["history"], result["zones"] = build_history()   # for the website's VIX chart
+
+    # Track record: save today's REAL call, and fill in results for calls from 5+ trading days ago
+    log = load_log()
+    record_live(result, log)
+    fill_outcomes(log)
+    save_log(log)
 
     # When this update ran, in India time, e.g. "2026-11-27 16:35 IST"
     result["updated_at"] = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M IST")

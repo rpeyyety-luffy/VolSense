@@ -128,12 +128,35 @@ def predict_today(model_name=None):
         model = train_logistic(X_all, y_all)
 
     prob_up = model.predict_proba(latest[FEATURE_COLS])[0, 1]  # row 0, column 1
-    return {
+    result = {
         "date": str(latest.index[0].date()),
         "prediction": "UP" if prob_up >= 0.5 else "DOWN",
         "probability_up": round(float(prob_up), 3),  # float(): plain number, JSON-friendly
         "model": model_name,
     }
+
+    # For the website's 3D "forest votes": ask each of the 300 trees for its OWN answer today.
+    # (The forest's probability is the AVERAGE of how sure each tree is, so the vote count
+    #  can differ a little from probability_up - both are shown honestly on the website.)
+    if model_name == "Random Forest":
+        x_today = latest[FEATURE_COLS].to_numpy()  # trees were trained on plain numbers, not a table
+        tree_probs, trees_up = [], 0
+        for tree in model.estimators_:  # estimators_ = the list of trained trees inside the forest
+            p = float(tree.predict_proba(x_today)[0, 1])   # how sure THIS tree is that VIX rises
+            if p > 0.5:
+                trees_up += 1           # count with the exact value (before rounding)
+            tree_probs.append(round(p, 2))
+        result["tree_probs"] = tree_probs   # 300 numbers -> colour of each 3D tree
+        result["trees_up"] = trees_up
+        result["trees_total"] = len(tree_probs)
+
+        # "What drives the model": how much each of the 7 signals helped the trees split the data.
+        # feature_importances_ is built into scikit-learn's Random Forest; the 7 numbers add up to 1.
+        importance = {}
+        for name, value in zip(FEATURE_COLS, model.feature_importances_):  # zip = walk two lists together
+            importance[name] = round(float(value), 3)
+        result["feature_importance"] = importance
+    return result
 
 
 if __name__ == "__main__":

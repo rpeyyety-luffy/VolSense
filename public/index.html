@@ -5,75 +5,229 @@
   <!-- Makes the page fit phone screens instead of looking tiny -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VolSense – India VIX Forecast</title>
+
+  <!-- Share preview: what WhatsApp / LinkedIn / X show when someone shares the link -->
+  <meta name="description" content="AI forecast of India VIX for the next 5 trading days, explained in plain English for option buyers and sellers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://volsense.vercel.app/">
+  <meta property="og:title" content="VolSense – India VIX Forecast">
+  <meta property="og:description" content="Will market fear rise or fall this week? AI forecast of India VIX, explained for option traders.">
+  <meta property="og:image" content="https://volsense.vercel.app/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Small logo in the browser tab -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Inter: clean font used by many fintech apps (loaded from Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Pick light/dark BEFORE the page is drawn, so dark mode never "flashes" white first.
+       (function () { ... })() = a function that runs immediately, once. -->
+  <script>
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("volsense-theme"); } catch (e) {}   // the visitor's saved choice
+      if (theme !== "light" && theme !== "dark") {   // no choice yet -> follow the device setting
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;   // <html data-theme="dark">
+    })();
+  </script>
   <!-- The looks (colours, layout) live in style.css -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- 3D banner: wave.js draws the volatility wave on the canvas, the title sits on top -->
+  <!-- 3D banner: wave.js draws the volatility wave on the canvas, text sits on top -->
   <header class="hero">
     <canvas id="wave" aria-hidden="true"></canvas>
+    <!-- Top bar: logo on the left, "Live" badge on the right (filled by script.js) -->
+    <nav class="topbar">
+      <a class="brand" href="#">
+        <img src="favicon.svg" alt="" width="28" height="28">
+        VolSense
+      </a>
+      <div class="topbar-right">
+        <span class="live-badge"><span class="live-dot"></span><span id="live-text">Live</span></span>
+        <!-- Light / dark switch. CSS shows the moon in light mode, the sun in dark mode -->
+        <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </nav>
     <div class="hero-text">
-      <h1>VolSense</h1>
-      <p class="tagline">AI forecast of India VIX for the next 5 trading days</p>
+      <h1>Will market fear rise or fall this week?</h1>
+      <p class="tagline">AI forecast of India VIX for the next 5 trading days, explained for option traders.</p>
+      <!-- Market clock: market-clock.js fills the time, status and countdown every second -->
+      <div class="market-strip">
+        <span class="ms-item"><span class="ms-label">India time</span> <strong id="ist-clock">--:--:--</strong></span>
+        <span class="ms-item"><span class="ms-label">NSE</span> <span id="market-status" class="status-pill">…</span></span>
+        <span class="ms-item"><span class="ms-label">Hours</span> 9:15 AM – 3:30 PM</span>
+        <span class="ms-item" id="market-countdown"></span>
+      </div>
     </div>
   </header>
 
   <!-- Two columns on wide screens: content on the left, chat on the right -->
   <main class="layout">
     <div class="content">
-    <!-- Main prediction card. id = unique spot that script.js fills in -->
-    <section class="card">
-      <p class="label">Next 5 trading days</p>
-      <h2 id="prediction">Loading…</h2>
-      <p id="probability">Loading…</p>
-      <p class="small">Based on market data up to <span id="date">…</span></p>
-    </section>
-
-    <!-- Four market numbers: label is fixed text, value is filled by script.js -->
-    <section class="stats">
-      <div class="stat"><p class="label">India VIX today</p><p class="value" id="vix">…</p></div>
-      <div class="stat"><p class="label">VIX vs 20-day average</p><p class="value" id="vix-vs-avg">…</p></div>
-      <div class="stat"><p class="label">VIX change (5 days)</p><p class="value" id="vix-change">…</p></div>
-      <div class="stat"><p class="label">Nifty 50 change (5 days)</p><p class="value" id="nifty-change">…</p></div>
-    </section>
-
-    <!-- VIX trend chart: vix-chart.js draws it from the "history" in prediction.json -->
-    <section class="card">
-      <div class="chart-head">
-        <h3>India VIX trend</h3>
-        <div class="range-buttons" role="group" aria-label="Time range">
-          <button data-days="21">1M</button>
-          <button data-days="63" class="active">3M</button>
-          <button data-days="126">6M</button>
+      <!-- Main prediction card. "skeleton" = grey shimmer until script.js fills the real value -->
+      <section class="card prediction-card">
+        <div class="card-top">
+          <p class="label">Forecast · next 5 trading days</p>
+          <span id="strength-badge" class="badge skeleton">Signal</span>
         </div>
-      </div>
-      <p id="chart-summary" class="small">Loading…</p>
-      <div class="chart-box">
-        <canvas id="vix-chart" role="img"
-                aria-label="Line chart of India VIX and its 20-day average, with calm, normal and high-fear zones"></canvas>
-      </div>
-      <details class="small chart-table">
-        <summary>Show data table</summary>
-        <table><thead><tr><th>Date</th><th>India VIX</th><th>20-day average</th></tr></thead>
-          <tbody id="chart-table-body"></tbody></table>
-      </details>
-    </section>
+        <h2 id="prediction" class="skeleton">Loading forecast</h2>
+        <div class="prob-labels">
+          <span id="probability" class="skeleton">00% chance VIX rises</span>
+          <span class="small">50% = coin flip</span>
+        </div>
+        <!-- Probability bar: the fill shows the chance VIX rises, the line marks 50% -->
+        <div class="prob-bar" id="prob-bar" role="img" aria-label="Chance VIX rises">
+          <div id="prob-fill"></div>
+          <span class="prob-mid"></span>
+        </div>
+        <p class="small">Based on market data up to <span id="date">…</span></p>
+      </section>
 
-    <!-- Gemini's explanation. The note stays hidden unless the explanation is from an older day -->
-    <section class="card">
-      <h3>What this means for option traders</h3>
-      <p id="explanation">Loading…</p>
-      <p id="explanation-note" class="small" hidden></p>
-    </section>
+      <!-- Four market numbers. The "i" shows a one-line explanation on hover or tap -->
+      <section class="stats">
+        <div class="stat">
+          <p class="label">India VIX today
+            <span class="info" tabindex="0" data-tip="NSE's 'fear index': how much traders expect the Nifty to move over the next 30 days.">i</span></p>
+          <p class="value skeleton" id="vix">00.00</p>
+        </div>
+        <div class="stat">
+          <p class="label">VIX vs 20-day avg
+            <span class="info" tabindex="0" data-tip="How far today's VIX is from its average of the last 20 trading days. Far above often falls back.">i</span></p>
+          <p class="value skeleton" id="vix-vs-avg">+0.0%</p>
+        </div>
+        <div class="stat">
+          <p class="label">VIX change (5 days)
+            <span class="info" tabindex="0" data-tip="How much India VIX moved over the last 5 trading days.">i</span></p>
+          <p class="value skeleton" id="vix-change">+0.0%</p>
+        </div>
+        <div class="stat">
+          <p class="label">Nifty 50 (5 days)
+            <span class="info" tabindex="0" data-tip="How much the Nifty 50 moved over the last 5 trading days. Market falls usually push VIX up.">i</span></p>
+          <p class="value skeleton" id="nifty-change">+0.0%</p>
+        </div>
+      </section>
 
+      <!-- VIX trend chart: vix-chart.js draws it from the "history" in prediction.json -->
+      <section class="card">
+        <div class="chart-head">
+          <h3>India VIX trend</h3>
+          <div class="range-buttons" role="group" aria-label="Time range">
+            <button data-days="21">1M</button>
+            <button data-days="63" class="active">3M</button>
+            <button data-days="126">6M</button>
+          </div>
+        </div>
+        <p id="chart-summary" class="skeleton">Loading the trend summary for India VIX</p>
+        <div class="chart-box">
+          <canvas id="vix-chart" role="img"
+                  aria-label="Line chart of India VIX and its 20-day average, with calm, normal and high-fear zones"></canvas>
+        </div>
+        <details class="small chart-table">
+          <summary>Show data table</summary>
+          <table><thead><tr><th>Date</th><th>India VIX</th><th>20-day average</th></tr></thead>
+            <tbody id="chart-table-body"></tbody></table>
+        </details>
+      </section>
+
+      <!-- Gemini's explanation. The note stays hidden unless the explanation is from an older day -->
+      <section class="card">
+        <h3>What this means for option traders</h3>
+        <p id="explanation" class="skeleton">Loading explanation</p>
+        <p id="explanation-note" class="small" hidden></p>
+      </section>
+
+      <!-- Track record: track.js fills it from track_record.json. Hidden until there is data -->
+      <section class="card" id="track-card" hidden>
+        <div class="chart-head">
+          <h3>Track record</h3>
+          <span id="track-score" class="badge"></span>
+        </div>
+        <p id="track-summary"></p>
+        <div id="track-strip" class="track-strip" role="list" aria-label="Recent calls, oldest to newest"></div>
+        <div class="track-legend small">
+          <span><i class="track-key right">✓</i>Right</span>
+          <span><i class="track-key wrong">✗</i>Wrong</span>
+          <span><i class="track-key pending">…</i>Waiting (result after 5 trading days)</span>
+          <span><i class="track-key backtest"></i>Dashed = back-tested</span>
+        </div>
+        <p class="small">Back-tested days were simulated by retraining the model each day using only data available on that day. Live days are the real forecasts published on this site.</p>
+        <details class="small chart-table">
+          <summary>Show all calls</summary>
+          <table><thead><tr><th>Date</th><th>Call</th><th>VIX actually</th><th>Result</th><th>Type</th></tr></thead>
+            <tbody id="track-table-body"></tbody></table>
+        </details>
+      </section>
+
+      <!-- Inside the model: the 3D forest votes + what the model looks at most -->
+      <section class="card" id="inside-model">
+        <h3>Inside the model</h3>
+        <!-- 3D "forest votes": forest.js draws one small tree per Random Forest tree, coloured by its vote today -->
+        <div class="forest-block" id="forest-block" hidden>  <!-- hidden until forest.js has built it -->
+          <div class="forest-box">
+            <canvas id="forest" role="img"
+                    aria-label="3D view of the model's 300 trees, coloured by how each one votes today"></canvas>
+          </div>
+          <div class="forest-text">
+            <strong>The forest votes</strong>
+            <p id="forest-summary" class="small">Loading the forest…</p>
+            <div class="forest-legend small">
+              <span><i class="swatch down"></i>Leans DOWN</span>
+              <span><i class="swatch mid"></i>Unsure (near 50%)</span>
+              <span><i class="swatch up"></i>Leans UP</span>
+            </div>
+            <p class="small">Drag to rotate.</p>
+          </div>
+        </div>
+        <!-- importance.js draws this from "feature_importance" in prediction.json. Hidden until ready -->
+        <div class="importance-block" id="importance-block" hidden>
+          <strong>What the model looks at most</strong>
+          <p class="small">How much each signal helps the Random Forest decide. All seven add up to 100%.</p>
+          <div class="importance-box">
+            <canvas id="importance-chart" role="img" aria-label="Bar chart of how important each of the 7 signals is to the model"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works + honest test results: answers the first questions judges ask -->
+      <section class="card" id="how-it-works">
+        <h3>How VolSense works</h3>
+        <ol class="steps">
+          <li><span class="step-num">1</span><strong>Market data</strong>
+            <span class="small">India VIX and Nifty 50, every trading day since 2015 (NSE, via Yahoo Finance).</span></li>
+          <li><span class="step-num">2</span><strong>Machine learning</strong>
+            <span class="small">A Random Forest reads 7 signals, led by Nifty's recent volatility and 5-day move, and predicts if VIX will be higher in 5 trading days.</span></li>
+          <li><span class="step-num">3</span><strong>AI explanation</strong>
+            <span class="small">Google Gemini explains the forecast for option buyers and sellers. It never changes the prediction.</span></li>
+          <li><span class="step-num">4</span><strong>Updated daily</strong>
+            <span class="small">Runs automatically every weekday at 4:30 PM IST, after the market closes.</span></li>
+        </ol>
+        <div class="results">
+          <div><span class="result-value">54.3%</span><span class="small">accuracy on 2023–2026 (days the model never saw)</span></div>
+          <div><span class="result-value">50.9%</span><span class="small">baseline: always guessing "VIX falls"</span></div>
+          <div><span class="result-value">0.58</span><span class="small">AUC (0.50 = random guessing)</span></div>
+        </div>
+        <p class="small">A small but honest edge. Data is split by time, so the model is tested only on the future, never on days it trained on.</p>
+      </section>
     </div>
 
-    <!-- Live chat (Stage 8) in a right-hand sidebar that stays in view while scrolling (sticky).
+    <!-- Live chat in a right-hand sidebar that stays in view while scrolling (sticky).
          script.js sends the question to /api/chat (api/chat.py on Vercel) -->
     <aside class="card chat-panel" id="chat">
-      <h3>Ask VolSense</h3>
-      <p class="small">Ask about today's forecast, India VIX or options.</p>
-      <div id="answer" class="answer placeholder" aria-live="polite">Your answer will appear here.</div>
+      <div class="chat-head">
+        <h3>Ask VolSense</h3>
+        <span class="small">AI · Google Gemini</span>
+      </div>
+      <!-- Chat messages appear here as bubbles. aria-live: screen readers read new answers -->
+      <div id="chat-log" class="chat-log" aria-live="polite">
+        <div class="bubble bot">Hi! Ask me what today's forecast means for your options, or how India VIX works.</div>
+      </div>
       <!-- Example questions: one click fills the box and asks (helps people who don't know what to type) -->
       <div class="examples">
         <button class="example">What does today's forecast mean for option sellers?</button>
@@ -81,7 +235,7 @@
         <button class="example">Is India VIX high right now?</button>
       </div>
       <div class="chat-row">
-        <input id="question" type="text" maxlength="500" placeholder="Type your question…">
+        <input id="question" type="text" maxlength="500" placeholder="Type your question…" aria-label="Your question">
         <button id="ask-button">Ask</button>
       </div>
       <p class="small">Max 500 characters · Educational, not financial advice.</p>
@@ -91,18 +245,25 @@
   <!-- Phones only: floating button that jumps straight to the chat -->
   <a href="#chat" class="ask-fab" id="ask-fab">Ask AI</a>
 
-  <footer>
-    <p>Last updated: <span id="updated-at">…</span></p>
-    <p>How it works: a Random Forest model predicts; Gemini explains.</p>
-    <p>Educational, not financial advice.</p>
+  <footer class="site-footer">
+    <div class="footer-brand"><img src="favicon.svg" alt="" width="20" height="20"> VolSense</div>
+    <p>Last updated: <span id="updated-at">…</span> · Data: NSE via Yahoo Finance · Model: Random Forest · AI: Google Gemini</p>
+    <p>Built for the Build &amp; Grow AI Hackathon (FinTech) ·
+      <a href="https://github.com/rpeyyety-luffy/VolSense" target="_blank" rel="noopener">View on GitHub</a></p>
+    <p class="disclaimer">Educational, not financial advice. Forecasts are probabilities, not guarantees.</p>
   </footer>
 
-  <!-- Loaded LAST so every id above already exists when the script looks for it -->
+  <!-- Loaded LAST so every id above already exists when the scripts look for it -->
   <script src="script.js"></script>
+  <script src="market-clock.js"></script>
   <!-- Chart.js = charting library (fixed version). vix-chart.js = our chart, separate file on purpose -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="vix-chart.js"></script>
-  <!-- type="module" lets wave.js import Three.js. Separate file: if 3D fails, script.js still works -->
+  <script src="importance.js"></script>
+  <script src="track.js"></script>
+  <!-- type="module" lets wave.js import Three.js. Separate file: if 3D fails, the rest still works -->
   <script type="module" src="wave.js"></script>
+  <!-- 3D forest of the model's trees (also Three.js, also a separate file) -->
+  <script type="module" src="forest.js"></script>
 </body>
 </html>

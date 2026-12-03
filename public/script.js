@@ -1,10 +1,16 @@
 // script.js - the BRAIN of the page.
-// Loads prediction.json (written by daily_update.py) and fills each "Loading…" spot by its id.
+// Loads prediction.json (written by daily_update.py) and fills each placeholder by its id.
 
 // 1.5 -> "+1.5%",  -6.8 -> "-6.8%"
 function formatPercent(value) {
   const sign = value > 0 ? "+" : "";   // short if/else: "+" if value > 0 else ""
   return sign + value.toFixed(1) + "%"; // toFixed(1) = 1 decimal place
+}
+
+// Arrow + percent: -6.5 -> "↓ -6.5%". The arrow makes the direction visible at a glance
+function arrowPercent(value) {
+  const arrow = value > 0 ? "↑ " : value < 0 ? "↓ " : "";
+  return arrow + formatPercent(value);
 }
 
 // "2026-12-03" -> "3 Dec 2026" (always in India time, wherever the visitor is)
@@ -13,21 +19,47 @@ function formatDate(isoDate) {
     { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 }
 
+// "2026-12-03 17:43 IST" -> "3 Dec, 5:43 PM IST"
+function formatUpdated(updatedAt) {
+  const [day, time] = updatedAt.split(" ");   // split by spaces -> ["2026-12-03", "17:43", "IST"]
+  const [hour, minute] = time.split(":").map(Number);
+  const hour12 = hour % 12 || 12;             // 17 -> 5, 0 -> 12
+  const ampm = hour < 12 ? "AM" : "PM";
+  const date = new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  return date + ", " + hour12 + ":" + String(minute).padStart(2, "0") + " " + ampm + " IST";
+}
+
+// Remove the grey shimmer from the prediction card, number tiles and explanation
+function stopLoading() {
+  document.querySelectorAll(".prediction-card .skeleton, .stats .skeleton, #explanation")
+    .forEach(function (el) { el.classList.remove("skeleton"); });
+}
+
 // Put every value from the JSON into its spot on the page
 function showPrediction(data) {
+  stopLoading();
+  const isUp = data.prediction === "UP";
   const prediction = document.getElementById("prediction");
-  prediction.textContent = "VIX likely " + data.prediction;
+  prediction.textContent = (isUp ? "↑ " : "↓ ") + "VIX likely " + data.prediction;
   // WHY: adds the CSS class "up" (red) or "down" (green) from style.css
-  prediction.classList.add(data.prediction === "UP" ? "up" : "down");
+  prediction.classList.add(isUp ? "up" : "down");
 
-  document.getElementById("probability").textContent =
-    Math.round(data.probability_up * 100) + "% chance VIX rises · " + data.strength + " signal";
+  // Strength badge: "weak" -> "Weak signal", styled by its class (weak / moderate / strong)
+  const badge = document.getElementById("strength-badge");
+  badge.textContent = data.strength.charAt(0).toUpperCase() + data.strength.slice(1) + " signal";
+  badge.classList.add(data.strength);
+
+  // Probability text + bar: the bar is filled to the same percent
+  const percent = Math.round(data.probability_up * 100);
+  document.getElementById("probability").textContent = percent + "% chance VIX rises";
+  document.getElementById("prob-fill").style.width = percent + "%";
+  document.getElementById("prob-bar").setAttribute("aria-label", percent + "% chance VIX rises");
   document.getElementById("date").textContent = formatDate(data.date);
 
   document.getElementById("vix").textContent = data.vix.toFixed(2);
-  document.getElementById("vix-vs-avg").textContent = formatPercent(data.vix_vs_avg20_pct);
-  document.getElementById("vix-change").textContent = formatPercent(data.vix_change_5d_pct);
-  document.getElementById("nifty-change").textContent = formatPercent(data.nifty_return_5d_pct);
+  document.getElementById("vix-vs-avg").textContent = arrowPercent(data.vix_vs_avg20_pct);
+  document.getElementById("vix-change").textContent = arrowPercent(data.vix_change_5d_pct);
+  document.getElementById("nifty-change").textContent = arrowPercent(data.nifty_return_5d_pct);
 
   // WHY textContent (not innerHTML): Gemini's text is shown as plain text, never run as code
   document.getElementById("explanation").textContent = data.explanation;
@@ -39,14 +71,19 @@ function showPrediction(data) {
                        " (the AI was unavailable today).";
     note.hidden = false;
   }
-  document.getElementById("updated-at").textContent = data.updated_at;
+
+  const updated = formatUpdated(data.updated_at);
+  document.getElementById("live-text").textContent = "Live · Updated " + updated;
+  document.getElementById("updated-at").textContent = updated;
 }
 
-// If the file can't load: a friendly message instead of "Loading…" forever
+// If the file can't load: a friendly message instead of shimmering forever
 function showError() {
+  stopLoading();
   document.getElementById("prediction").textContent = "Prediction unavailable";
-  document.getElementById("probability").textContent =
-    "Could not load today's data. Please try again later.";
+  document.getElementById("probability").textContent = "Could not load today's data. Please try again later.";
+  document.getElementById("strength-badge").hidden = true;
+  document.getElementById("explanation").textContent = "";
 }
 
 // Get prediction.json and show it. try/catch = Python's try/except
@@ -66,20 +103,36 @@ async function loadPrediction() {
 loadPrediction();   // run once when the page opens
 
 
-// ---- Stage 8: live chat ----
-// Sends the question to /api/chat (api/chat.py on Vercel) and shows the answer.
+// ---- Stage 8: live chat, shown as message bubbles ----
+const chatLog = document.getElementById("chat-log");
+
+// Add one bubble ("user" = right, dark; "bot" = left, white) and scroll to it
+function addBubble(text, who) {
+  const bubble = document.createElement("div");
+  bubble.className = "bubble " + who;
+  bubble.textContent = text;   // textContent: never run as code
+  chatLog.appendChild(bubble);
+  chatLog.scrollTop = chatLog.scrollHeight;   // scroll the message area to the newest bubble
+  return bubble;
+}
+
+// Sends the question to /api/chat (api/chat.py on Vercel) and shows the answer
 async function askQuestion() {
   const input = document.getElementById("question");
   const button = document.getElementById("ask-button");
-  const answer = document.getElementById("answer");
   const question = input.value.trim();   // trim() = Python's strip()
 
   // WHY button.disabled check: no second request while the first is still waiting
   if (!question || button.disabled) return;
 
-  button.disabled = true;               // grey out: protects the free Gemini quota
-  answer.classList.remove("placeholder");   // normal dark text from now on
-  answer.textContent = "Thinking…";
+  button.disabled = true;   // grey out: protects the free Gemini quota
+  addBubble(question, "user");
+  input.value = "";
+
+  // "Typing" bubble with 3 blinking dots while we wait
+  const reply = addBubble("", "bot typing");
+  for (let i = 0; i < 3; i++) reply.appendChild(document.createElement("span")).className = "dot";
+
   try {
     const response = await fetch("/api/chat", {
       method: "POST",                                   // POST = we are SENDING data
@@ -88,11 +141,13 @@ async function askQuestion() {
     });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
-    answer.textContent = data.answer;    // textContent: Gemini's text is never run as code
+    reply.textContent = data.answer;     // replaces the dots with the answer
   } catch (error) {
     console.error(error);
-    answer.textContent = "Sorry, the chat is not available right now. Please try again later.";
+    reply.textContent = "Sorry, the chat is not available right now. Please try again later.";
   } finally {
+    reply.classList.remove("typing");
+    chatLog.scrollTop = chatLog.scrollHeight;
     button.disabled = false;             // finally = runs whether it worked or failed
   }
 }
@@ -123,3 +178,20 @@ fab.addEventListener("click", function (event) {
 new IntersectionObserver(function (entries) {
   fab.classList.toggle("hide", entries[0].isIntersecting);
 }).observe(chatPanel);
+
+// ---- Light / dark mode toggle ----
+// index.html already picked the starting theme; this button switches it and remembers the choice.
+const themeButton = document.getElementById("theme-toggle");
+function updateThemeButton() {
+  const label = document.documentElement.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  themeButton.setAttribute("aria-label", label);   // for screen readers
+  themeButton.title = label;                        // tooltip on hover
+}
+themeButton.addEventListener("click", function () {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;   // CSS switches every colour instantly
+  try { localStorage.setItem("volsense-theme", next); } catch (e) {}   // remember (may be blocked: fine)
+  updateThemeButton();
+  document.dispatchEvent(new Event("themechange"));   // tells vix-chart.js to redraw in the new colours
+});
+updateThemeButton();

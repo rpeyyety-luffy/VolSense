@@ -2,18 +2,32 @@
 // Reads "history" + "zones" from prediction.json (made by daily_update.py) and draws it with Chart.js.
 // Separate file on purpose: if the chart fails, the prediction, 3D wave and chat still work.
 
-const VIX_COLOR = "#257de0";   // blue: checked with a colour-blind safety script
-const AVG_COLOR = "#8a94a3";   // neutral grey + dashed: a reference line, not a second "series"
-const ZONE_FILL = "rgba(28, 36, 48, 0.05)";
-const GRID_COLOR = "#eef1f4";
-const TEXT_GREY = "#6b7684";
-const TEXT_DARK = "#1c2430";
+// Colours come from style.css (--chart-vix etc.), so they change with light / dark mode.
+// Blue VIX line + grey dashed average: checked with a colour-blind safety script in both modes.
+let VIX_COLOR, AVG_COLOR, ZONE_FILL, GRID_COLOR, TEXT_GREY, TEXT_DARK, HALO, CROSSHAIR, TOOLTIP_BG, TOOLTIP_TEXT;
+function readColors() {
+  const css = getComputedStyle(document.documentElement);
+  const get = (name) => css.getPropertyValue(name).trim();   // e.g. get("--chart-vix") -> "#257de0"
+  VIX_COLOR = get("--chart-vix");
+  AVG_COLOR = get("--chart-avg");
+  ZONE_FILL = get("--chart-zone");
+  GRID_COLOR = get("--chart-grid");
+  TEXT_GREY = get("--grey");
+  TEXT_DARK = get("--text");
+  HALO = get("--card");          // outline around labels = the card colour
+  CROSSHAIR = get("--chart-crosshair");
+  TOOLTIP_BG = get("--inverse-bg");
+  TOOLTIP_TEXT = get("--inverse-text");
+}
+readColors();
 const isPhone = window.innerWidth < 600;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let allHistory = [];   // every day from prediction.json
 let zones = null;      // {calm_below, high_above}
 let chart = null;      // the Chart.js object, so we can redraw it for 1M / 3M / 6M
+let currentDays = 63;  // the range on screen (so a theme switch can redraw the same range)
+if (typeof Chart !== "undefined") Chart.defaults.font.family = "Inter, -apple-system, Segoe UI, Roboto, Arial, sans-serif";
 
 // "2026-12-03" -> "3 Dec" (axis) or "3 Dec 2026" (tooltip, table)
 function formatDay(iso, withYear) {
@@ -30,6 +44,7 @@ function zoneName(vix) {
 
 // One plain sentence so anyone understands the chart without reading it
 function writeSummary(data) {
+  document.getElementById("chart-summary").classList.remove("skeleton");   // stop the loading shimmer
   const vsAvg = data.vix_vs_avg20_pct, week = data.vix_change_5d_pct;
   document.getElementById("chart-summary").textContent =
     "India VIX is " + data.vix.toFixed(2) + ", in the " + zoneName(data.vix) + " zone. " +
@@ -61,10 +76,10 @@ const zonesPlugin = {
     const { ctx, chartArea: area } = c;
     const { highY, calmY } = zonePixels(c);
     ctx.save();
-    ctx.font = "11px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.font = "11px Inter, -apple-system, Segoe UI, Roboto, Arial, sans-serif";
     ctx.textAlign = "left";      // names on the LEFT, so they never hit the "Today" label
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "#ffffff"; // WHY: white outline keeps names readable where a line crosses them
+    ctx.strokeStyle = HALO;      // WHY: outline in the card colour keeps names readable where a line crosses them
     ctx.fillStyle = TEXT_GREY;
     const write = (text, x, yPos) => { ctx.strokeText(text, x, yPos); ctx.fillText(text, x, yPos); };
     if (highY - area.top > 16) write("High fear (above " + zones.high_above + ")", area.left + 6, area.top + 14);
@@ -84,7 +99,7 @@ const markersPlugin = {
     ctx.save();
     const active = c.tooltip.getActiveElements();     // which day the mouse/finger is on
     if (active.length) {
-      ctx.strokeStyle = "#c3cad3";
+      ctx.strokeStyle = CROSSHAIR;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(active[0].element.x, area.top);
@@ -93,10 +108,10 @@ const markersPlugin = {
     }
     if (last) {
       const label = "Today " + c.data.datasets[0].data[points.length - 1].toFixed(2);
-      ctx.font = "600 12px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+      ctx.font = "600 12px Inter, -apple-system, Segoe UI, Roboto, Arial, sans-serif";
       ctx.textAlign = "right";
       ctx.lineWidth = 4;
-      ctx.strokeStyle = "#ffffff";                    // white outline keeps text readable over lines
+      ctx.strokeStyle = HALO;                         // outline keeps text readable over lines
       ctx.strokeText(label, last.x - 8, last.y - 10);
       ctx.fillStyle = TEXT_DARK;
       ctx.fillText(label, last.x - 8, last.y - 10);
@@ -122,6 +137,7 @@ function fillTable(rows) {
 
 // Draw (or redraw) the chart for the last `days` trading days
 function drawChart(days) {
+  currentDays = days;
   const rows = allHistory.slice(-days);   // slice(-63) = the last 63 items, like Python's [-63:]
   const vixValues = rows.map((r) => r.vix);   // map = Python's [r["vix"] for r in rows]
   const config = {
@@ -133,7 +149,7 @@ function drawChart(days) {
           borderWidth: 2, tension: 0.25, pointHoverRadius: 5,
           // only the LAST point (today) gets a visible dot
           pointRadius: vixValues.map((v, i) => (i === vixValues.length - 1 ? 5 : 0)),
-          pointBorderColor: "#ffffff", pointBorderWidth: 2 },
+          pointBorderColor: HALO, pointBorderWidth: 2 },
         { label: "20-day average", data: rows.map((r) => r.avg20), borderColor: AVG_COLOR,
           backgroundColor: AVG_COLOR, borderWidth: 2, borderDash: [5, 4], tension: 0.25,
           pointRadius: 0, pointHoverRadius: 4 },
@@ -155,7 +171,7 @@ function drawChart(days) {
                   // a short coloured bar per line (blue = VIX, grey = average)
                   labels: { color: TEXT_GREY, boxWidth: 24, boxHeight: 3 } },
         tooltip: {
-          backgroundColor: TEXT_DARK, padding: 10,
+          backgroundColor: TOOLTIP_BG, titleColor: TOOLTIP_TEXT, bodyColor: TOOLTIP_TEXT, padding: 10,
           callbacks: {
             title: (items) => formatDay(rows[items[0].dataIndex].date, true),
             label: (item) => " " + item.dataset.label + ": " + item.parsed.y.toFixed(2),
@@ -180,6 +196,7 @@ document.querySelectorAll(".range-buttons button").forEach((button) => {
 });
 
 function showChartMessage(text) {
+  document.getElementById("chart-summary").classList.remove("skeleton");
   document.getElementById("chart-summary").textContent = text;
   document.querySelector(".chart-box").hidden = true;
 }
@@ -199,5 +216,11 @@ async function loadChart() {
     showChartMessage("Trend data is not available right now.");
   }
 }
+
+// Light / dark switch (script.js sends "themechange"): re-read the colours and redraw
+document.addEventListener("themechange", () => {
+  readColors();
+  if (allHistory.length) drawChart(currentDays);
+});
 
 loadChart();
