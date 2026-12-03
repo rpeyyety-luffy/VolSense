@@ -46,4 +46,11 @@ No Streamlit. Python does the AI; the website only displays results.
 - Stage 5 done: daily_update.py runs data -> features -> explain_prediction() and writes public/prediction.json.
   Adds updated_at (IST), explanation_date, explanation_is_fresh.
   If Gemini fails, it reuses the last good explanation with its old date (option A).
-  Not committed to git yet (daily_update.py, public/prediction.json, CLAUDE.md).
+  Pushed to GitHub.
+- Stage 6 done: public/index.html (structure + ids), style.css (cards, green DOWN / red UP, 2x2 on phones),
+  script.js (fetch prediction.json with cache no-store, fill spots by id, try/catch -> friendly error).
+  Test locally with: cd public && python3 -m http.server 8000. Live on volsense.vercel.app.
+  Still manual: run daily_update.py + push each day -> Stage 7 automates this.
+- Stage 7 written (NOT pushed yet): .github/workflows/daily.yml, cron "0 11 * * 1-5" (= 4:30 PM IST),
+  plus a "Run workflow" button. Python 3.14. Needs GitHub Secret GEMINI_API_KEY + workflow "Read and write" permission.
+  requirements.txt cut down to the 5 libraries we import (old list had Streamlit leftovers); tested in a clean env.

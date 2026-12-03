@@ -1,0 +1,44 @@
+# Stage 7 of VolSense: a GitHub robot runs daily_update.py every weekday
+# and saves the new public/prediction.json, so Vercel updates the website by itself.
+
+name: Daily update
+
+on:
+  schedule:
+    - cron: "0 11 * * 1-5"   # 11:00 UTC = 4:30 PM IST, Monday to Friday (after market close)
+  workflow_dispatch:          # adds a "Run workflow" button for testing any time
+
+permissions:
+  contents: write             # WHY: the robot must be allowed to push prediction.json
+
+jobs:
+  update:
+    runs-on: ubuntu-latest    # a fresh, empty Linux computer every run
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"   # same version as the Mac, so no surprises
+          cache: pip               # remember downloaded libraries -> faster next time
+
+      - name: Install libraries
+        run: pip install -r requirements.txt
+
+      - name: Run daily update
+        env:
+          # WHY: there is no .env on GitHub. The key comes from the Secrets safe,
+          # with the SAME name, so agent.py works without any change.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python daily_update.py
+
+      - name: Save prediction.json to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/prediction.json
+          # WHY: on a holiday nothing changes; skip the commit instead of failing
+          git diff --staged --quiet || git commit -m "Daily update $(date -u +%Y-%m-%d)"
+          git push
