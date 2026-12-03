@@ -23,9 +23,12 @@ jobs:
         with:
           python-version: "3.14"   # same version as the Mac, so no surprises
           cache: pip               # remember downloaded libraries -> faster next time
+          cache-dependency-path: requirements-pipeline.txt
 
+      # WHY a separate file: requirements.txt is for Vercel's chat (only google-genai).
+      # The daily robot needs the full data science stack.
       - name: Install libraries
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-pipeline.txt
 
       - name: Run daily update
         env:

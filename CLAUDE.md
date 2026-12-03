@@ -51,6 +51,15 @@ No Streamlit. Python does the AI; the website only displays results.
   script.js (fetch prediction.json with cache no-store, fill spots by id, try/catch -> friendly error).
   Test locally with: cd public && python3 -m http.server 8000. Live on volsense.vercel.app.
   Still manual: run daily_update.py + push each day -> Stage 7 automates this.
-- Stage 7 written (NOT pushed yet): .github/workflows/daily.yml, cron "0 11 * * 1-5" (= 4:30 PM IST),
+- Stage 7 done: first manual run succeeded (bot commit "Daily update 2026-12-03").
+  Always `git pull` before pushing, because the bot commits prediction.json.
+  .github/workflows/daily.yml, cron "0 11 * * 1-5" (= 4:30 PM IST),
   plus a "Run workflow" button. Python 3.14. Needs GitHub Secret GEMINI_API_KEY + workflow "Read and write" permission.
-  requirements.txt cut down to the 5 libraries we import (old list had Streamlit leftovers); tested in a clean env.
+  Pipeline libraries live in requirements-pipeline.txt (daily.yml installs it).
+- Requirements split: requirements.txt = only google-genai (for Vercel's chat function).
+- Stage 8 in progress (NOT pushed): api/chat.py (handler -> answer_question(); retry+backup copied from agent.py
+  on purpose so Vercel needs no pandas/sklearn; 500-char limit; no buy/sell advice; off-topic refused).
+  vercel.json includes public/prediction.json in the function. Tested locally in a google-genai-only env.
+  Chat box added: index.html "Ask VolSense" card, style.css section 9, script.js askQuestion()
+  (POST to /api/chat, button disabled while waiting, Enter key works).
+  To do: GEMINI_API_KEY in Vercel Environment Variables, push, test live.

@@ -64,3 +64,40 @@ async function loadPrediction() {
 }
 
 loadPrediction();   // run once when the page opens
+
+
+// ---- Stage 8: live chat ----
+// Sends the question to /api/chat (api/chat.py on Vercel) and shows the answer.
+async function askQuestion() {
+  const input = document.getElementById("question");
+  const button = document.getElementById("ask-button");
+  const answer = document.getElementById("answer");
+  const question = input.value.trim();   // trim() = Python's strip()
+
+  // WHY button.disabled check: no second request while the first is still waiting
+  if (!question || button.disabled) return;
+
+  button.disabled = true;               // grey out: protects the free Gemini quota
+  answer.textContent = "Thinking…";
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",                                   // POST = we are SENDING data
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: question }),     // JS object -> JSON text
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    answer.textContent = data.answer;    // textContent: Gemini's text is never run as code
+  } catch (error) {
+    console.error(error);
+    answer.textContent = "Sorry, the chat is not available right now. Please try again later.";
+  } finally {
+    button.disabled = false;             // finally = runs whether it worked or failed
+  }
+}
+
+// Run askQuestion when the button is clicked, or when Enter is pressed in the text box
+document.getElementById("ask-button").addEventListener("click", askQuestion);
+document.getElementById("question").addEventListener("keydown", function (event) {
+  if (event.key === "Enter") askQuestion();
+});

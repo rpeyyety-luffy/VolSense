@@ -37,6 +37,18 @@
       <p id="explanation">Loading…</p>
       <p id="explanation-note" class="small" hidden></p>
     </section>
+
+    <!-- Live chat (Stage 8): script.js sends the question to /api/chat (api/chat.py) -->
+    <section class="card">
+      <h3>Ask VolSense</h3>
+      <p class="small">Ask about today's forecast, India VIX or options. Max 500 characters.</p>
+      <div class="chat-row">
+        <input id="question" type="text" maxlength="500"
+               placeholder="e.g. What does today's forecast mean for option sellers?">
+        <button id="ask-button">Ask</button>
+      </div>
+      <p id="answer" class="answer"></p>
+    </section>
   </main>
 
   <footer>
