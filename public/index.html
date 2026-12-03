@@ -1,1 +1,51 @@
-<h1>VolSense</h1><p>Coming soon: AI that predicts India VIX volatility.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page fit phone screens instead of looking tiny -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VolSense – India VIX Forecast</title>
+  <!-- The looks (colours, layout) live in style.css -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>VolSense</h1>
+    <p class="tagline">AI forecast of India VIX for the next 5 trading days</p>
+  </header>
+
+  <main>
+    <!-- Main prediction card. id = unique spot that script.js fills in -->
+    <section class="card">
+      <p class="label">Next 5 trading days</p>
+      <h2 id="prediction">Loading…</h2>
+      <p id="probability">Loading…</p>
+      <p class="small">Based on market data up to <span id="date">…</span></p>
+    </section>
+
+    <!-- Four market numbers: label is fixed text, value is filled by script.js -->
+    <section class="stats">
+      <div class="stat"><p class="label">India VIX today</p><p class="value" id="vix">…</p></div>
+      <div class="stat"><p class="label">VIX vs 20-day average</p><p class="value" id="vix-vs-avg">…</p></div>
+      <div class="stat"><p class="label">VIX change (5 days)</p><p class="value" id="vix-change">…</p></div>
+      <div class="stat"><p class="label">Nifty 50 change (5 days)</p><p class="value" id="nifty-change">…</p></div>
+    </section>
+
+    <!-- Gemini's explanation. The note stays hidden unless the explanation is from an older day -->
+    <section class="card">
+      <h3>What this means for option traders</h3>
+      <p id="explanation">Loading…</p>
+      <p id="explanation-note" class="small" hidden></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Last updated: <span id="updated-at">…</span></p>
+    <p>How it works: a Random Forest model predicts; Gemini explains.</p>
+    <p>Educational, not financial advice.</p>
+  </footer>
+
+  <!-- Loaded LAST so every id above already exists when the script looks for it -->
+  <script src="script.js"></script>
+</body>
+</html>

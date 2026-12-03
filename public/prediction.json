@@ -1,15 +1,15 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-12-03",
   "prediction": "DOWN",
-  "probability_up": 0.397,
+  "probability_up": 0.475,
   "model": "Random Forest",
-  "vix": 16.55,
-  "vix_vs_avg20_pct": 1.5,
-  "vix_change_5d_pct": 2.7,
-  "nifty_return_5d_pct": 0.4,
-  "strength": "strong",
-  "explanation": "India VIX is today at 16.55, which is up 1.5% from its 20-day average and up 2.7% over the last 5 days, while the Nifty 50 is up 0.4% over the same 5 days. With a strong signal and a 40% probability that VIX rises, our model prediction is that India VIX is more likely to fall over the next 5 trading days. For option buyers, a falling VIX usually means option premium, the price paid to buy options, will decrease in value. For option sellers, this downward trend is generally favorable because falling volatility helps erode option prices faster. Educational, not financial advice.",
-  "explanation_date": "2026-11-27",
+  "vix": 15.31,
+  "vix_vs_avg20_pct": -6.5,
+  "vix_change_5d_pct": -9.1,
+  "nifty_return_5d_pct": -0.9,
+  "strength": "weak",
+  "explanation": "India VIX stands at 15.31 today, dropping 9.1 percent over the last five days while the Nifty 50 slipped 0.9 percent. Our model predicts VIX is more likely to fall over the next five trading days, but the chance of VIX rising is 48 percent and the signal strength is weak, meaning the outlook is uncertain. Option buyers purchase contracts for protection or speculation, and they face risks because falling volatility reduces option prices known as premiums. Option sellers collect these premiums by writing contracts, but they must remain cautious due to the unclear market direction. Educational, not financial advice.",
+  "explanation_date": "2026-12-03",
   "explanation_is_fresh": true,
-  "updated_at": "2026-11-27 19:46 IST"
+  "updated_at": "2026-12-03 15:49 IST"
 }

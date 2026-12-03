@@ -1,0 +1,71 @@
+/* style.css - the LOOKS of VolSense. Finds things on the page by their class names. */
+
+/* 1. Named colours: change a colour here once, it changes everywhere */
+:root {
+  --background: #f4f6f8;
+  --card: #ffffff;
+  --text: #1c2430;
+  --grey: #6b7684;
+  --green: #138a4b;   /* VIX DOWN = calmer market */
+  --red: #c0392b;     /* VIX UP = more fear */
+}
+
+/* 2. Whole page: background, font, content centred and not too wide */
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: var(--background);   /* var(--name) = use a named colour */
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+header, main, footer {
+  max-width: 800px;   /* WHY: very long lines are hard to read on big screens */
+  margin: 0 auto;     /* "auto" left/right = centre the block */
+}
+
+/* 3. Header */
+h1 { margin: 0; font-size: 2.2rem; }
+.tagline { margin: 4px 0 24px; color: var(--grey); }
+
+/* 4. Cards: white boxes with rounded corners and a soft shadow */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* 5. The big prediction text. script.js adds class "up" or "down" */
+#prediction { margin: 4px 0; font-size: 2.4rem; }
+.down { color: var(--green); }
+.up   { color: var(--red); }
+
+/* 6. Four number boxes in a grid: 4 in a row on a laptop */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);   /* 4 equal columns */
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.value { margin: 4px 0 0; font-size: 1.5rem; font-weight: bold; }
+
+/* Small grey text: labels, dates, the "older explanation" note */
+.label, .small { margin: 0; color: var(--grey); font-size: 0.85rem; }
+
+/* 8. Footer: small, grey, centred - disclaimer always visible */
+footer { text-align: center; color: var(--grey); font-size: 0.85rem; margin-top: 24px; }
+footer p { margin: 4px 0; }
+
+/* 7. Phones (screen narrower than 600px): 2 x 2 boxes, slightly smaller text */
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  #prediction { font-size: 2rem; }
+}
