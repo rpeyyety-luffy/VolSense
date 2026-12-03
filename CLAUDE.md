@@ -57,9 +57,12 @@ No Streamlit. Python does the AI; the website only displays results.
   plus a "Run workflow" button. Python 3.14. Needs GitHub Secret GEMINI_API_KEY + workflow "Read and write" permission.
   Pipeline libraries live in requirements-pipeline.txt (daily.yml installs it).
 - Requirements split: requirements.txt = only google-genai (for Vercel's chat function).
-- Stage 8 in progress (NOT pushed): api/chat.py (handler -> answer_question(); retry+backup copied from agent.py
+- Stage 8 done and live: /api/chat answers on volsense.vercel.app.
+  Vercel settings that matter: Root Directory EMPTY (whole repo, so api/ + vercel.json are seen),
+  Output Directory = public, GEMINI_API_KEY as a Secret env var (Production). Redeploy after changing settings.
+  api/chat.py (handler -> answer_question(); retry+backup copied from agent.py
   on purpose so Vercel needs no pandas/sklearn; 500-char limit; no buy/sell advice; off-topic refused).
   vercel.json includes public/prediction.json in the function. Tested locally in a google-genai-only env.
   Chat box added: index.html "Ask VolSense" card, style.css section 9, script.js askQuestion()
   (POST to /api/chat, button disabled while waiting, Enter key works).
-  To do: GEMINI_API_KEY in Vercel Environment Variables, push, test live.
+  All 8 stages built. Ideas for later: chat memory / agent with tools, history chart, tune signal_strength cut-offs.
