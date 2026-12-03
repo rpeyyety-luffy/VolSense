@@ -78,6 +78,7 @@ async function askQuestion() {
   if (!question || button.disabled) return;
 
   button.disabled = true;               // grey out: protects the free Gemini quota
+  answer.classList.remove("placeholder");   // normal dark text from now on
   answer.textContent = "Thinking…";
   try {
     const response = await fetch("/api/chat", {
@@ -101,3 +102,24 @@ document.getElementById("ask-button").addEventListener("click", askQuestion);
 document.getElementById("question").addEventListener("keydown", function (event) {
   if (event.key === "Enter") askQuestion();
 });
+
+// Example questions: one click puts the text in the box and asks it
+document.querySelectorAll(".example").forEach(function (exampleButton) {
+  exampleButton.addEventListener("click", function () {
+    document.getElementById("question").value = exampleButton.textContent;
+    askQuestion();
+  });
+});
+
+// Phones: the floating "Ask AI" button jumps to the chat and puts the cursor in the box
+const fab = document.getElementById("ask-fab");
+const chatPanel = document.getElementById("chat");
+fab.addEventListener("click", function (event) {
+  event.preventDefault();   // we do our own smooth scroll instead of the link's instant jump
+  chatPanel.scrollIntoView({ behavior: "smooth" });
+  document.getElementById("question").focus({ preventScroll: true });
+});
+// IntersectionObserver = tells us when the chat is on screen -> hide the button then
+new IntersectionObserver(function (entries) {
+  fab.classList.toggle("hide", entries[0].isIntersecting);
+}).observe(chatPanel);

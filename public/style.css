@@ -19,14 +19,42 @@ body {
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   line-height: 1.5;
 }
-header, main, footer {
-  max-width: 800px;   /* WHY: very long lines are hard to read on big screens */
+main, footer {
+  max-width: 1200px;  /* wide enough for content + chat side by side */
   margin: 0 auto;     /* "auto" left/right = centre the block */
 }
 
-/* 3. Header */
-h1 { margin: 0; font-size: 2.2rem; }
-.tagline { margin: 4px 0 24px; color: var(--grey); }
+/* Two columns: content grows, chat column is a fixed 360px */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;   /* minmax(0, ...) stops the chart from overflowing */
+  gap: 16px;
+  align-items: start;   /* WHY: chat column stays short, so "sticky" has room to work */
+}
+
+/* 3. Header = 3D banner. Full width, dark navy, the wave canvas behind the title */
+h1 { margin: 0; font-size: 2.6rem; letter-spacing: -0.02em; }
+.hero {
+  position: relative;            /* WHY: lets the canvas and text be layered inside it */
+  height: 300px;
+  margin: -24px -16px 24px;      /* cancel the body padding -> banner touches the screen edges */
+  overflow: hidden;
+  /* Fallback look: if the 3D can't load, this gradient still looks finished */
+  background: radial-gradient(ellipse at 50% 120%, #12304a 0%, #0b1220 70%);
+}
+#wave { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero::after {                   /* soft fade from the dark banner into the light page */
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 60px;
+  background: linear-gradient(transparent, var(--background));
+}
+.hero-text {
+  position: relative; z-index: 1;   /* text sits ON TOP of the canvas */
+  max-width: 1200px; margin: 0 auto; padding: 72px 16px 0;   /* lines up with the layout below */
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);   /* keeps text readable over the moving dots */
+}
+.tagline { margin: 4px 0 0; color: rgba(255, 255, 255, 0.75); }
 
 /* 4. Cards: white boxes with rounded corners and a soft shadow */
 .card {
@@ -64,8 +92,29 @@ h1 { margin: 0; font-size: 2.2rem; }
 footer { text-align: center; color: var(--grey); font-size: 0.85rem; margin-top: 24px; }
 footer p { margin: 4px 0; }
 
-/* 9. Chat box: text box stretches, button sits on its right */
-.chat-row { display: flex; gap: 8px; margin-top: 12px; }
+/* 9. Chat sidebar: stays in view while the left column scrolls */
+.chat-panel {
+  position: sticky;   /* WHY: sticks 16px from the top of the screen instead of scrolling away */
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-panel h3, .chat-panel .small { margin: 0; }
+.examples { display: flex; flex-direction: column; gap: 6px; }
+.example {
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.example:hover { border-color: var(--text); }
+.ask-fab { display: none; }   /* floating button: phones only (see the phone rules below) */
+.chat-row { display: flex; gap: 8px; }
 #question {
   flex: 1;                         /* WHY: take all the space the button doesn't use */
   padding: 10px 12px;
@@ -83,10 +132,67 @@ footer p { margin: 4px 0; }
   cursor: pointer;
 }
 #ask-button:disabled { opacity: 0.5; cursor: wait; }   /* greyed out while waiting */
-.answer { margin: 12px 0 0; white-space: pre-line; }   /* pre-line: keep Gemini's line breaks */
+.answer {
+  margin: 0;
+  padding: 12px;
+  min-height: 120px;
+  max-height: 45vh;      /* long answers scroll inside the box instead of growing forever */
+  overflow-y: auto;
+  background: var(--background);
+  border-radius: 8px;
+  white-space: pre-line; /* pre-line: keep Gemini's line breaks */
+}
+.answer.placeholder { color: var(--grey); }
+
+/* Narrower screens (tablets, phones): one column, chat at the bottom + floating button */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .chat-panel { position: static; margin-bottom: 16px; }
+  .ask-fab {
+    display: block;
+    position: fixed;      /* WHY: stays in the corner of the screen while scrolling */
+    right: 16px;
+    bottom: 16px;
+    z-index: 10;
+    padding: 12px 20px;
+    border-radius: 999px; /* fully rounded "pill" */
+    background: var(--text);
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  .ask-fab.hide { display: none; }   /* hidden while the chat itself is on screen */
+}
+
+/* 10. VIX trend chart card */
+.chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.chart-head h3 { margin: 0; }
+.range-buttons { display: flex; gap: 4px; }
+.range-buttons button {
+  padding: 4px 10px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--grey);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.range-buttons button.active { background: var(--text); border-color: var(--text); color: #ffffff; }
+#chart-summary { margin: 8px 0 12px; font-size: 0.95rem; color: var(--text); }
+.chart-box { position: relative; height: 300px; }   /* WHY: Chart.js fills this box's size */
+.chart-table { margin-top: 12px; }
+.chart-table summary { cursor: pointer; }
+.chart-table table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.chart-table th, .chart-table td { text-align: right; padding: 4px 8px; border-bottom: 1px solid #eef1f4; }
+.chart-table th:first-child, .chart-table td:first-child { text-align: left; }
 
 /* 7. Phones (screen narrower than 600px): 2 x 2 boxes, slightly smaller text */
 @media (max-width: 600px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   #prediction { font-size: 2rem; }
+  .hero { height: 220px; }
+  .hero-text { padding-top: 48px; }
+  h1 { font-size: 2rem; }
+  .chart-box { height: 240px; }
 }

@@ -9,12 +9,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>VolSense</h1>
-    <p class="tagline">AI forecast of India VIX for the next 5 trading days</p>
+  <!-- 3D banner: wave.js draws the volatility wave on the canvas, the title sits on top -->
+  <header class="hero">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="hero-text">
+      <h1>VolSense</h1>
+      <p class="tagline">AI forecast of India VIX for the next 5 trading days</p>
+    </div>
   </header>
 
-  <main>
+  <!-- Two columns on wide screens: content on the left, chat on the right -->
+  <main class="layout">
+    <div class="content">
     <!-- Main prediction card. id = unique spot that script.js fills in -->
     <section class="card">
       <p class="label">Next 5 trading days</p>
@@ -31,6 +37,28 @@
       <div class="stat"><p class="label">Nifty 50 change (5 days)</p><p class="value" id="nifty-change">…</p></div>
     </section>
 
+    <!-- VIX trend chart: vix-chart.js draws it from the "history" in prediction.json -->
+    <section class="card">
+      <div class="chart-head">
+        <h3>India VIX trend</h3>
+        <div class="range-buttons" role="group" aria-label="Time range">
+          <button data-days="21">1M</button>
+          <button data-days="63" class="active">3M</button>
+          <button data-days="126">6M</button>
+        </div>
+      </div>
+      <p id="chart-summary" class="small">Loading…</p>
+      <div class="chart-box">
+        <canvas id="vix-chart" role="img"
+                aria-label="Line chart of India VIX and its 20-day average, with calm, normal and high-fear zones"></canvas>
+      </div>
+      <details class="small chart-table">
+        <summary>Show data table</summary>
+        <table><thead><tr><th>Date</th><th>India VIX</th><th>20-day average</th></tr></thead>
+          <tbody id="chart-table-body"></tbody></table>
+      </details>
+    </section>
+
     <!-- Gemini's explanation. The note stays hidden unless the explanation is from an older day -->
     <section class="card">
       <h3>What this means for option traders</h3>
@@ -38,18 +66,30 @@
       <p id="explanation-note" class="small" hidden></p>
     </section>
 
-    <!-- Live chat (Stage 8): script.js sends the question to /api/chat (api/chat.py) -->
-    <section class="card">
+    </div>
+
+    <!-- Live chat (Stage 8) in a right-hand sidebar that stays in view while scrolling (sticky).
+         script.js sends the question to /api/chat (api/chat.py on Vercel) -->
+    <aside class="card chat-panel" id="chat">
       <h3>Ask VolSense</h3>
-      <p class="small">Ask about today's forecast, India VIX or options. Max 500 characters.</p>
+      <p class="small">Ask about today's forecast, India VIX or options.</p>
+      <div id="answer" class="answer placeholder" aria-live="polite">Your answer will appear here.</div>
+      <!-- Example questions: one click fills the box and asks (helps people who don't know what to type) -->
+      <div class="examples">
+        <button class="example">What does today's forecast mean for option sellers?</button>
+        <button class="example">How strong is today's signal?</button>
+        <button class="example">Is India VIX high right now?</button>
+      </div>
       <div class="chat-row">
-        <input id="question" type="text" maxlength="500"
-               placeholder="e.g. What does today's forecast mean for option sellers?">
+        <input id="question" type="text" maxlength="500" placeholder="Type your question…">
         <button id="ask-button">Ask</button>
       </div>
-      <p id="answer" class="answer"></p>
-    </section>
+      <p class="small">Max 500 characters · Educational, not financial advice.</p>
+    </aside>
   </main>
+
+  <!-- Phones only: floating button that jumps straight to the chat -->
+  <a href="#chat" class="ask-fab" id="ask-fab">Ask AI</a>
 
   <footer>
     <p>Last updated: <span id="updated-at">…</span></p>
@@ -59,5 +99,10 @@
 
   <!-- Loaded LAST so every id above already exists when the script looks for it -->
   <script src="script.js"></script>
+  <!-- Chart.js = charting library (fixed version). vix-chart.js = our chart, separate file on purpose -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="vix-chart.js"></script>
+  <!-- type="module" lets wave.js import Three.js. Separate file: if 3D fails, script.js still works -->
+  <script type="module" src="wave.js"></script>
 </body>
 </html>

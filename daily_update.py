@@ -12,12 +12,33 @@ import os
 import json                       # turns a Python dictionary into a JSON text file
 from datetime import datetime
 from zoneinfo import ZoneInfo     # time zones; "Asia/Kolkata" = India time (IST)
+import pandas as pd
 
-from data import build_dataset, save_dataset
+from data import build_dataset, save_dataset, CSV_PATH as MARKET_CSV
 from features import build_features, save_features
 from agent import explain_prediction, FALLBACK_TEXT
 
 OUTPUT_JSON = os.path.join("public", "prediction.json")
+HISTORY_DAYS = 126   # about 6 months of trading days, for the website's VIX chart
+
+
+def build_history():
+    """Last ~6 months of VIX + its 20-day average, and the Calm / High-fear zone limits."""
+    vix = pd.read_csv(MARKET_CSV, index_col="Date", parse_dates=True)["vix_close"]
+    avg20 = vix.rolling(20).mean()  # same backward-looking 20-day average as features.py
+
+    history = []
+    recent = pd.DataFrame({"vix": vix, "avg20": avg20}).dropna().tail(HISTORY_DAYS)
+    for date, row in recent.iterrows():  # iterrows() = go through the table one row at a time
+        history.append({"date": str(date.date()),
+                        "vix": round(float(row["vix"]), 2),
+                        "avg20": round(float(row["avg20"]), 2)})
+
+    # WHY quartiles: zones come from OUR data since 2015, not guesses.
+    # Calm = the calmest 25% of all days, High fear = the most fearful 25%.
+    zones = {"calm_below": round(float(vix.quantile(0.25)), 2),
+             "high_above": round(float(vix.quantile(0.75)), 2)}
+    return history, zones
 
 
 def load_previous():
@@ -59,6 +80,7 @@ def main():
     print("\nStep 3/4: predicting + asking Gemini ...")
     result = explain_prediction()
     result = keep_last_good_explanation(result, load_previous())
+    result["history"], result["zones"] = build_history()   # for the website's VIX chart
 
     # When this update ran, in India time, e.g. "2026-11-27 16:35 IST"
     result["updated_at"] = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M IST")

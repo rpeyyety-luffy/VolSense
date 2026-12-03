@@ -65,4 +65,10 @@ No Streamlit. Python does the AI; the website only displays results.
   vercel.json includes public/prediction.json in the function. Tested locally in a google-genai-only env.
   Chat box added: index.html "Ask VolSense" card, style.css section 9, script.js askQuestion()
   (POST to /api/chat, button disabled while waiting, Enter key works).
-  All 8 stages built. Ideas for later: chat memory / agent with tools, history chart, tune signal_strength cut-offs.
+  All 8 stages built.
+- Extras (local only, NOT pushed - user testing first): public/wave.js = Three.js 3D "volatility wave" banner
+  (height/speed from VIX, green DOWN / red UP). public/vix-chart.js = Chart.js "India VIX trend" chart
+  (VIX + dashed 20-day average, Calm/Normal/High-fear zones from 2015+ quartiles, 1M/3M/6M, hover, data table).
+  daily_update.py now also writes "history" (126 days) and "zones" into prediction.json.
+  Layout: 2 columns on wide screens (content left, sticky "Ask VolSense" chat right, 3 example questions);
+  under 900px one column + floating "Ask AI" button that jumps to the chat. Ideas for later: chat memory / agent with tools, history chart, tune signal_strength cut-offs.
