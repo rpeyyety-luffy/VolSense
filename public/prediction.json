@@ -8,8 +8,8 @@
   "vix_change_5d_pct": -9.1,
   "nifty_return_5d_pct": -0.9,
   "strength": "weak",
-  "explanation": "India VIX sits at 15.31 today, dropping 9.1 percent over the last five days and trading 6.5 percent below its 20-day average while the Nifty 50 slipped 0.9 percent. Our model predicts VIX is more likely to fall over the next five trading days, though there is a 48 percent probability it rises. Because this signal strength is weak, the overall outlook is uncertain for the coming week. Option buyers pay a price called premium to purchase contracts, and they generally suffer when volatility drops because those premiums tend to shrink in value. Option sellers collect these premiums upfront, and they usually benefit from falling volatility as long as markets stay calm. Educational, not financial advice.",
+  "explanation": "India VIX sits at 15.31 today, which is down 6.5 percent from its 20-day average and down 9.1 percent over the last five days while the Nifty 50 slipped 0.9 percent. Our model predicts VIX is more likely to fall over the next five trading days, though there is still a 48 percent chance it rises. Because the signal strength is weak, the overall market outlook remains uncertain. Option buyers pay a price called premium for contracts, and falling volatility makes these premiums cheaper, hurting buyers unless the market moves sharply. Option sellers collect this premium when they sell contracts, and falling volatility helps them because those premiums lose value. Educational, not financial advice.",
   "explanation_date": "2026-12-03",
   "explanation_is_fresh": true,
-  "updated_at": "2026-12-03 15:57 IST"
+  "updated_at": "2026-12-03 16:15 IST"
 }
