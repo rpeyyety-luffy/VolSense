@@ -212,8 +212,8 @@
   "prediction": "DOWN",
   "probability_up": 0.448,
   "source": "backtest",
-  "actual": null,
-  "correct": null
+  "actual": "DOWN",
+  "correct": true
  },
  {
   "date": "2026-12-01",
@@ -243,6 +243,14 @@
   "date": "2026-12-04",
   "prediction": "DOWN",
   "probability_up": 0.469,
+  "source": "live",
+  "actual": null,
+  "correct": null
+ },
+ {
+  "date": "2026-12-07",
+  "prediction": "DOWN",
+  "probability_up": 0.43,
   "source": "live",
   "actual": null,
   "correct": null
