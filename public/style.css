@@ -133,6 +133,7 @@ main, footer { max-width: 1200px; margin: 0 auto; }
   gap: 16px;
   align-items: start;   /* WHY: chat column stays short, so "sticky" has room to work */
 }
+.content { min-width: 0; }   /* lets the cards shrink below their contents' min-content width */
 
 /* 3. Banner: full width, dark navy, the 3D wave canvas behind the text */
 .hero {
@@ -230,7 +231,7 @@ h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.15; max-widt
 
 /* 5. Prediction card: big arrow + text, strength badge, probability bar */
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-#prediction { margin: 6px 0 16px; font-size: 2.4rem; font-weight: 700; }
+#prediction, #us-prediction { margin: 6px 0 16px; font-size: 2.4rem; font-weight: 700; }
 .down { color: var(--green); }
 .up   { color: var(--red); }
 .badge {   /* pill-shaped label, e.g. "Weak signal" */
@@ -254,8 +255,15 @@ h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.15; max-widt
   border-radius: 999px;
   overflow: hidden;
 }
-#prob-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.8s ease; }
+#prob-fill, #us-prob-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.8s ease; }
 .prob-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: 0.35; }
+.us-market { margin-top: 36px; }
+.us-heading { margin: 0 0 16px; }
+.us-heading h2 { margin: 0 0 4px; font-size: 1.5rem; }
+#us-chart-summary { margin: 8px 0 12px; color: var(--text); }
+#us-model-summary { margin: 8px 0 12px; }
+#us-feature-importance { margin: 8px 0 0; padding-left: 22px; }
+#us-feature-importance li { padding: 3px 0; }
 
 /* 6. Four number tiles */
 .stats {
@@ -500,7 +508,7 @@ h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.15; max-widt
   .steps, .results { grid-template-columns: 1fr; }
   .forest-block { grid-template-columns: 1fr; }
   .track-strip { grid-template-columns: repeat(10, 1fr); }
-  #prediction { font-size: 2rem; }
+  #prediction, #us-prediction { font-size: 2rem; }
   .hero { height: 330px; }
   .market-strip { font-size: 0.78rem; gap: 6px 14px; }
   .hero-text { padding-top: 20px; }
@@ -514,5 +522,5 @@ h1 { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.15; max-widt
 /* Respect the device setting "reduce motion": no shimmer, pulse or blinking */
 @media (prefers-reduced-motion: reduce) {
   .skeleton, .live-dot, .typing .dot { animation: none; }
-  #prob-fill, .info::after { transition: none; }
+  #prob-fill, #us-prob-fill, .info::after { transition: none; }
 }

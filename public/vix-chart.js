@@ -187,9 +187,9 @@ function drawChart(days) {
 }
 
 // 1M / 3M / 6M buttons
-document.querySelectorAll(".range-buttons button").forEach((button) => {
+document.querySelectorAll("#india-chart-card .range-buttons button").forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".range-buttons button").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll("#india-chart-card .range-buttons button").forEach((b) => b.classList.remove("active"));
     button.classList.add("active");
     if (allHistory.length) drawChart(Number(button.dataset.days));   // data-days="63" -> 63
   });

@@ -77,6 +77,63 @@ function showPrediction(data) {
   document.getElementById("updated-at").textContent = updated;
 }
 
+function formatUsDate(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12)).toLocaleDateString("en-US",
+    { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+function showUsError() {
+  document.getElementById("us-prediction").textContent = "US forecast unavailable";
+  document.getElementById("us-explanation").textContent =
+    "The US market forecast is not available right now. Please try again later.";
+  document.getElementById("us-model-summary").textContent = "US model evaluation is unavailable.";
+}
+
+function showUsPrediction(data) {
+  if (!data) return showUsError();
+  const isUp = data.prediction === "UP";
+  const prediction = document.getElementById("us-prediction");
+  prediction.textContent = (isUp ? "↑ " : "↓ ") + "Cboe VIX likely " + data.prediction;
+  prediction.classList.add(isUp ? "up" : "down");
+  const badge = document.getElementById("us-strength-badge");
+  badge.textContent = data.strength.charAt(0).toUpperCase() + data.strength.slice(1) + " signal";
+  badge.classList.add(data.strength);
+  const percent = Math.round(data.probability_up * 100);
+  document.getElementById("us-probability").textContent = percent + "% chance VIX rises";
+  document.getElementById("us-prob-fill").style.width = percent + "%";
+  document.getElementById("us-prob-bar").setAttribute("aria-label", percent + "% chance US VIX rises");
+  document.getElementById("us-date").textContent = formatUsDate(data.date);
+  document.getElementById("us-vix").textContent = data.vix.toFixed(2);
+  document.getElementById("us-vix-vs-avg").textContent = arrowPercent(data.vix_vs_avg20_pct);
+  document.getElementById("us-vix-change").textContent = arrowPercent(data.vix_change_5d_pct);
+  document.getElementById("us-sp500-change").textContent = arrowPercent(data.sp500_return_5d_pct);
+  document.getElementById("us-explanation").textContent = data.explanation;
+  if (!data.explanation_is_fresh && data.explanation_date) {
+    const note = document.getElementById("us-explanation-note");
+    note.textContent = "Explanation from " + formatUsDate(data.explanation_date) +
+                       " (the AI was unavailable today).";
+    note.hidden = false;
+  }
+  const metrics = data.test_metrics;
+  let summary = data.model + " · Holdout accuracy " + (metrics.accuracy * 100).toFixed(1) +
+    "% vs " + (metrics.baseline_accuracy * 100).toFixed(1) + "% baseline · AUC " +
+    metrics.roc_auc.toFixed(3) + " · " + metrics.train_rows + " train / " +
+    metrics.test_rows + " test sessions (" + formatUsDate(metrics.test_start) +
+    "–" + formatUsDate(metrics.test_end) + ")";
+  if (data.trees_total) summary += " · " + data.trees_up + "/" + data.trees_total + " trees lean UP";
+  document.getElementById("us-model-summary").textContent = summary;
+  if (data.feature_importance) {
+    const list = document.getElementById("us-feature-importance");
+    Object.entries(data.feature_importance).sort((a, b) => b[1] - a[1]).forEach(([name, value]) => {
+      const item = document.createElement("li");
+      item.textContent = name.replace(/_/g, " ") + ": " + (value * 100).toFixed(1) + "%";
+      list.appendChild(item);
+    });
+    document.getElementById("us-importance-block").hidden = false;
+  }
+}
+
 // If the file can't load: a friendly message instead of shimmering forever
 function showError() {
   stopLoading();
@@ -84,6 +141,7 @@ function showError() {
   document.getElementById("probability").textContent = "Could not load today's data. Please try again later.";
   document.getElementById("strength-badge").hidden = true;
   document.getElementById("explanation").textContent = "";
+  showUsError();
 }
 
 // Get prediction.json and show it. try/catch = Python's try/except
@@ -94,6 +152,8 @@ async function loadPrediction() {
     if (!response.ok) throw new Error("HTTP " + response.status);  // e.g. 404 -> go to catch
     const data = await response.json();   // JSON text -> JS object (like a Python dict)
     showPrediction(data);
+    try { showUsPrediction(data.us); }
+    catch (error) { console.error(error); showUsError(); }
   } catch (error) {
     console.error(error);   // real error, for developers (browser console)
     showError();            // friendly message, for visitors

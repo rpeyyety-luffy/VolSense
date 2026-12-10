@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <!-- Makes the page fit phone screens instead of looking tiny -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VolSense – India VIX Forecast</title>
+  <title>VolSense – India &amp; US VIX Forecast</title>
 
   <!-- Share preview: what WhatsApp / LinkedIn / X show when someone shares the link -->
-  <meta name="description" content="AI forecast of India VIX for the next 5 trading days, explained in plain English for option buyers and sellers.">
+  <meta name="description" content="Five-session India and US VIX forecasts, market history, model results, and plain-English AI explanations.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://volsense.vercel.app/">
-  <meta property="og:title" content="VolSense – India VIX Forecast">
-  <meta property="og:description" content="Will market fear rise or fall this week? AI forecast of India VIX, explained for option traders.">
+  <meta property="og:title" content="VolSense – India &amp; US VIX Forecast">
+  <meta property="og:description" content="Will market fear rise or fall? Explore five-session India and US VIX forecasts for option traders.">
   <meta property="og:image" content="https://volsense.vercel.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Small logo in the browser tab -->
@@ -57,7 +57,7 @@
     </nav>
     <div class="hero-text">
       <h1>Will market fear rise or fall this week?</h1>
-      <p class="tagline">AI forecast of India VIX for the next 5 trading days, explained for option traders.</p>
+      <p class="tagline">Five-session India and US VIX forecasts, explained for option traders.</p>
       <!-- Market clock: market-clock.js fills the time, status and countdown every second -->
       <div class="market-strip">
         <span class="ms-item"><span class="ms-label">India time</span> <strong id="ist-clock">--:--:--</strong></span>
@@ -113,9 +113,81 @@
           <p class="value skeleton" id="nifty-change">+0.0%</p>
         </div>
       </section>
+      <section class="us-market" aria-labelledby="us-heading">
+        <div class="us-heading">
+          <h2 id="us-heading">United States market</h2>
+          <p class="small">Cboe's official VIX history and S&amp;P 500 prices via Yahoo Finance.</p>
+        </div>
+        <section class="card prediction-card">
+          <div class="card-top">
+            <p class="label">US forecast · next 5 trading sessions</p>
+            <span id="us-strength-badge" class="badge">Signal</span>
+          </div>
+          <h3 id="us-prediction" class="us-prediction">Loading US forecast</h3>
+          <div class="prob-labels">
+            <span id="us-probability">--% chance VIX rises</span>
+            <span class="small">50% = coin flip</span>
+          </div>
+          <div class="prob-bar" id="us-prob-bar" role="img" aria-label="Chance US VIX rises">
+            <div id="us-prob-fill"></div><span class="prob-mid"></span>
+          </div>
+          <p class="small">Based on US market data up to <span id="us-date">…</span></p>
+        </section>
+        <section class="stats">
+          <div class="stat"><p class="label">Cboe VIX today</p><p class="value" id="us-vix">--.--</p></div>
+          <div class="stat"><p class="label">VIX vs 20-day avg</p><p class="value" id="us-vix-vs-avg">--.-%</p></div>
+          <div class="stat"><p class="label">VIX change (5 sessions)</p><p class="value" id="us-vix-change">--.-%</p></div>
+          <div class="stat"><p class="label">S&amp;P 500 change (5 sessions)</p><p class="value" id="us-sp500-change">--.-%</p></div>
+        </section>
+      <section class="card" id="us-chart-card">
+        <div class="chart-head">
+          <h3>Cboe VIX trend</h3>
+          <div class="range-buttons" role="group" aria-label="US VIX time range">
+            <button class="us-range-button" data-days="21">1M</button>
+            <button class="us-range-button active" data-days="63">3M</button>
+            <button class="us-range-button" data-days="126">6M</button>
+          </div>
+        </div>
+        <p id="us-chart-summary" class="small">Loading US VIX trend</p>
+        <div class="chart-box"><canvas id="us-vix-chart" role="img" aria-label="US VIX trend chart"></canvas></div>
+        <details class="small chart-table">
+          <summary>Show US VIX data table</summary>
+          <table><thead><tr><th>Date</th><th>Cboe VIX</th><th>20-day average</th></tr></thead>
+            <tbody id="us-chart-table-body"></tbody></table>
+        </details>
+      </section>
+      <section class="card">
+        <h3>What the US forecast means for option traders</h3>
+        <p id="us-explanation">Loading US explanation</p>
+        <p id="us-explanation-note" class="small" hidden></p>
+      </section>
+      <section class="card" id="us-track-card" hidden>
+        <div class="chart-head">
+          <h3>US VIX track record</h3><span id="us-track-score" class="badge"></span>
+        </div>
+        <p id="us-track-summary"></p>
+        <div id="us-track-strip" class="track-strip" role="list" aria-label="Recent US forecasts"></div>
+        <p class="small">Dashed calls are walk-forward back-tests; solid calls were published live.</p>
+        <details class="small chart-table">
+          <summary>Show US calls</summary>
+          <table><thead><tr><th>Date</th><th>Call</th><th>Actual</th><th>Result</th><th>Type</th></tr></thead>
+            <tbody id="us-track-table-body"></tbody></table>
+        </details>
+      </section>
+      <section class="card">
+        <h3>Inside the US model</h3>
+        <p id="us-model-summary">Loading US model evaluation</p>
+        <p class="small">Seven inputs use Cboe VIX changes and S&amp;P 500 returns, daily range, and 20-session volatility.
+          Training uses 2015–2022; holdout testing uses 2023 onward with a five-session gap.</p>
+        <div id="us-importance-block" hidden>
+          <strong>US model feature importance</strong>
+          <ol id="us-feature-importance"></ol>
+        </div>
+      </section>
+      </section>
 
       <!-- VIX trend chart: vix-chart.js draws it from the "history" in prediction.json -->
-      <section class="card">
+      <section class="card" id="india-chart-card">
         <div class="chart-head">
           <h3>India VIX trend</h3>
           <div class="range-buttons" role="group" aria-label="Time range">
@@ -197,7 +269,7 @@
 
       <!-- How it works + honest test results: answers the first questions judges ask -->
       <section class="card" id="how-it-works">
-        <h3>How VolSense works</h3>
+        <h3>How the India pipeline works</h3>
         <ol class="steps">
           <li><span class="step-num">1</span><strong>Market data</strong>
             <span class="small">India VIX and Nifty 50, every trading day since 2015 (NSE, via Yahoo Finance).</span></li>
@@ -215,7 +287,6 @@
         </div>
         <p class="small">A small but honest edge. Data is split by time, so the model is tested only on the future, never on days it trained on.</p>
       </section>
-    </div>
 
     <!-- Live chat in a right-hand sidebar that stays in view while scrolling (sticky).
          script.js sends the question to /api/chat (api/chat.py on Vercel) -->
@@ -226,13 +297,14 @@
       </div>
       <!-- Chat messages appear here as bubbles. aria-live: screen readers read new answers -->
       <div id="chat-log" class="chat-log" aria-live="polite">
-        <div class="bubble bot">Hi! Ask me what today's forecast means for your options, or how India VIX works.</div>
+        <div class="bubble bot">Hi! Ask about the India or US forecast, options, or how VIX works.</div>
       </div>
       <!-- Example questions: one click fills the box and asks (helps people who don't know what to type) -->
       <div class="examples">
         <button class="example">What does today's forecast mean for option sellers?</button>
         <button class="example">How strong is today's signal?</button>
         <button class="example">Is India VIX high right now?</button>
+        <button class="example">What does the US VIX forecast mean for options?</button>
       </div>
       <div class="chat-row">
         <input id="question" type="text" maxlength="500" placeholder="Type your question…" aria-label="Your question">
@@ -247,7 +319,7 @@
 
   <footer class="site-footer">
     <div class="footer-brand"><img src="favicon.svg" alt="" width="20" height="20"> VolSense</div>
-    <p>Last updated: <span id="updated-at">…</span> · Data: NSE via Yahoo Finance · Model: Random Forest · AI: Google Gemini</p>
+    <p>Last updated: <span id="updated-at">…</span> · Data: Cboe VIX; S&amp;P 500, NSE and Nifty via Yahoo Finance · AI: Google Gemini</p>
     <p>Built for the Build &amp; Grow AI Hackathon (FinTech) ·
       <a href="https://github.com/rpeyyety-luffy/VolSense" target="_blank" rel="noopener">View on GitHub</a></p>
     <p class="disclaimer">Educational, not financial advice. Forecasts are probabilities, not guarantees.</p>
@@ -259,6 +331,7 @@
   <!-- Chart.js = charting library (fixed version). vix-chart.js = our chart, separate file on purpose -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="vix-chart.js"></script>
+  <script src="us-vix-chart.js"></script>
   <script src="importance.js"></script>
   <script src="track.js"></script>
   <!-- type="module" lets wave.js import Three.js. Separate file: if 3D fails, the rest still works -->
