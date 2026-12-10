@@ -37,10 +37,21 @@ def load_prediction():
 
 def build_chat_prompt(question, p):
     """Facts (today's prediction) + the visitor's question + strict rules."""
-    return f"""You are the VolSense assistant. You help Indian retail traders understand
-India VIX and what VolSense's forecast means for option buyers and sellers.
+    us = p.get("us")
+    us_facts = "US forecast data is not available in today's file."
+    if us:
+        us_facts = f"""- Data up to: {us["date"]}
+- Cboe VIX more likely {us["prediction"]} over the next 5 US trading sessions
+- Chance VIX rises: {us["probability_up"]:.0%} ({us["strength"]} signal)
+- Cboe VIX: {us["vix"]}, vs 20-session average: {us["vix_vs_avg20_pct"]:+.1f}%
+- VIX 5-session change: {us["vix_change_5d_pct"]:+.1f}%
+- S&P 500 5-session change: {us["sp500_return_5d_pct"]:+.1f}%
+- US model holdout accuracy: {us["test_metrics"]["accuracy"]:.1%}"""
 
-TODAY'S FACTS (use only these numbers, never invent others):
+    return f"""You are the VolSense assistant. Explain US or Indian VIX and options
+in simple English using the relevant market facts below.
+
+INDIA FACTS:
 - Data up to: {p["date"]}
 - Model prediction: India VIX more likely {p["prediction"]} over the next 5 trading days
 - Probability that VIX rises: {p["probability_up"]:.0%} ({p["strength"]} signal)
@@ -48,11 +59,16 @@ TODAY'S FACTS (use only these numbers, never invent others):
   5-day change: {p["vix_change_5d_pct"]:+.1f}%, Nifty 50 5-day change: {p["nifty_return_5d_pct"]:+.1f}%
 - Today's explanation: {p["explanation"]}
 
+US FACTS (do not mix with India values):
+{us_facts}
+
 QUESTION: {question}
 
 RULES:
 - Never tell the person to buy or sell a specific option or stock. Explain ideas instead.
-- If the question is not about VIX, options, volatility or Indian markets, politely say
+- Use only the US facts for US questions and only India facts for India questions.
+- If it is unclear which market they mean, ask whether they mean India or the US.
+- If the question is not about VIX, options, volatility or these markets, politely say
   you can only help with VolSense topics.
 - If the signal is weak, say clearly that the outlook is uncertain.
 - Simple English, under 120 words. Explain any options word you use.

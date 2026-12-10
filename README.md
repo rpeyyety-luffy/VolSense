@@ -2,8 +2,8 @@
 
 **Know if the market will be calm or stormy, before it happens.**
 
-VolSense predicts whether **India VIX** (the market's "fear meter") will rise or fall over the next
-5 trading days, and a **Gemini AI agent** explains what that means for option buyers and sellers.
+VolSense forecasts whether India VIX or US Cboe VIX will rise or fall over the next five
+trading sessions. Separate models use each market's data; Gemini explains the results.
 
 Built for the **Build & Grow AI Hackathon** (FinTech track).
 
@@ -14,54 +14,80 @@ Built for the **Build & Grow AI Hackathon** (FinTech track).
 ## How it works
 
 ```
-yfinance data → features.py → model.py → agent.py (Gemini) → app.py (Streamlit)
-                                   ↓
-                           daily_update.py → public/prediction.json → Vercel website
+India: Yahoo Finance → data.py → features.py → model.py → agent.py
+US: Cboe VIX + Yahoo S&P 500 → us_data.py → us_features.py → us_model.py → us_agent.py
+Both → daily_update.py → public/prediction.json → static site on Vercel
 ```
+
+The dashboard has separate India and United States tabs. Data downloading, feature creation,
+training, evaluation, forecasting, explanations, and track records run in Python. Browser
+JavaScript is used for displaying the generated results, charts, chat requests, theme, and tabs.
 
 ## Project structure
 
 | File / folder | Owner | What it does |
 |---|---|---|
-| `features.py` | Person 1 | Downloads VIX + Nifty data, builds features and target |
-| `charts.py` | Person 1 | Plotly chart functions |
-| `model.py` | Person 2 | Trains the model, `predict_today()` |
-| `agent.py` | Person 3 | Gemini explanation + agent with tools |
-| `app.py` | Person 3 | Streamlit dashboard |
-| `daily_update.py` | Person 2 | Writes `public/prediction.json` every weekday |
-| `public/` | Person 1 | Static website for Vercel (HTML/CSS/JS) |
-| `scripts/` | All | One-off scripts (data download test) |
-| `notebooks/` | All | Experiments (not used by the app) |
-| `data/` | — | Downloaded CSVs (not uploaded to GitHub) |
+| `data.py`, `features.py`, `model.py`, `agent.py` | India pipeline | Data, seven features, time-split model, explanation |
+| `us_data.py`, `us_features.py`, `us_model.py`, `us_agent.py` | US pipeline | Cboe VIX + S&P 500, separate features/model/explanation |
+| `track_record.py`, `us_track_record.py` | Both markets | Live calls, outcomes after five sessions, walk-forward back-tests |
+| `daily_update.py` | Both markets | Refreshes data and writes prediction/history JSON |
+| `public/` | Website | Static HTML/CSS/JS, charts, records, and generated JSON |
+| `api/chat.py` | Live chat | Gemini chat with market-specific forecast facts |
+| `.github/workflows/daily.yml` | Automation | Runs the daily pipeline and commits generated JSON |
+| `data/` | Local pipeline data | Downloaded prices and feature CSVs; not published |
 
-## The contract (don't change without telling the team)
+## Prediction data contract
 
-- `features.get_data()` → pandas table with `Date` index, `VIX`, `Nifty`, feature columns, `target`
-- `model.predict_today()` → dictionary:
+`public/prediction.json` keeps India's existing fields at the top level. The US forecast is
+a separate object under `"us"` so neither market's values or track records are mixed.
 
 ```python
 {
-    "date": "2026-12-10",
-    "vix": 14.2,
-    "nifty": 24350.5,
-    "direction": "rise",      # "rise" or "fall"
-    "confidence": 0.64,       # 0 to 1
-    "test_accuracy": 0.61,    # 0 to 1
-    "baseline_accuracy": 0.54
+    "date": "India data date",
+    "prediction": "UP",
+    "probability_up": 0.54,
+    "explanation": "Gemini explanation",
+    "history": [],
+    "zones": {},
+    "us": {
+        "date": "US data date",
+        "prediction": "DOWN",
+        "probability_up": 0.47,
+        "test_metrics": {"accuracy": 0.53, "baseline_accuracy": 0.51, "roc_auc": 0.55},
+        "explanation": "US-specific Gemini explanation",
+        "history": [],
+        "zones": {}
+    }
 }
 ```
 
-- `public/prediction.json` has the same keys as `predict_today()`, plus `"summary"` (Gemini's text).
+Each market is trained and evaluated with chronological dates, not random shuffling. Features
+use only current or past sessions; the target checks whether VIX is higher five sessions later.
+The numbers above show the JSON shape, not live performance.
 
-## Setup (Mac)
+The weekday job runs at 4:30 PM IST after the NSE close. Its US forecast uses the latest
+completed Cboe/S&P 500 session, which is normally the previous US trading date.
+
+## US market data source
+
+Cboe publishes the official [daily VIX history CSV](https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv).
+The SEC publishes company filings, not the VIX time series. S&P 500 prices are downloaded as
+`^GSPC` from Yahoo Finance.
+
+## Run locally (Mac)
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env        # then paste your Gemini key into .env
-streamlit run app.py
+pip install -r requirements-pipeline.txt
+python3 daily_update.py
+cd public
+python3 -m http.server 8000
 ```
+
+Open `http://localhost:8000`. Add `GEMINI_API_KEY` to a local `.env` file for AI
+explanations. The daily GitHub Actions workflow needs the same key as a repository
+secret; Vercel needs it as an environment variable for `/api/chat`.
 
 ## Team
 

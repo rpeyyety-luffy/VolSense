@@ -1,0 +1,242 @@
+[
+ {
+  "date": "2026-10-28",
+  "prediction": "UP",
+  "probability_up": 0.584,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": false
+ },
+ {
+  "date": "2026-10-29",
+  "prediction": "UP",
+  "probability_up": 0.568,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": true
+ },
+ {
+  "date": "2026-10-30",
+  "prediction": "DOWN",
+  "probability_up": 0.352,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-02",
+  "prediction": "DOWN",
+  "probability_up": 0.303,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-03",
+  "prediction": "DOWN",
+  "probability_up": 0.355,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-04",
+  "prediction": "DOWN",
+  "probability_up": 0.427,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-05",
+  "prediction": "DOWN",
+  "probability_up": 0.215,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-06",
+  "prediction": "DOWN",
+  "probability_up": 0.276,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-09",
+  "prediction": "DOWN",
+  "probability_up": 0.352,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-10",
+  "prediction": "DOWN",
+  "probability_up": 0.424,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-11",
+  "prediction": "DOWN",
+  "probability_up": 0.408,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-12",
+  "prediction": "DOWN",
+  "probability_up": 0.344,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-13",
+  "prediction": "DOWN",
+  "probability_up": 0.325,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-16",
+  "prediction": "DOWN",
+  "probability_up": 0.334,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-17",
+  "prediction": "DOWN",
+  "probability_up": 0.258,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-18",
+  "prediction": "DOWN",
+  "probability_up": 0.263,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-11-19",
+  "prediction": "DOWN",
+  "probability_up": 0.213,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-20",
+  "prediction": "DOWN",
+  "probability_up": 0.24,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-23",
+  "prediction": "DOWN",
+  "probability_up": 0.276,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-24",
+  "prediction": "DOWN",
+  "probability_up": 0.309,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-25",
+  "prediction": "DOWN",
+  "probability_up": 0.271,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-27",
+  "prediction": "DOWN",
+  "probability_up": 0.328,
+  "source": "backtest",
+  "actual": "DOWN",
+  "correct": true
+ },
+ {
+  "date": "2026-11-30",
+  "prediction": "DOWN",
+  "probability_up": 0.423,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-12-01",
+  "prediction": "DOWN",
+  "probability_up": 0.44,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": false
+ },
+ {
+  "date": "2026-12-02",
+  "prediction": "UP",
+  "probability_up": 0.504,
+  "source": "backtest",
+  "actual": "UP",
+  "correct": true
+ },
+ {
+  "date": "2026-12-03",
+  "prediction": "DOWN",
+  "probability_up": 0.441,
+  "source": "backtest",
+  "actual": null,
+  "correct": null
+ },
+ {
+  "date": "2026-12-04",
+  "prediction": "DOWN",
+  "probability_up": 0.371,
+  "source": "backtest",
+  "actual": null,
+  "correct": null
+ },
+ {
+  "date": "2026-12-07",
+  "prediction": "DOWN",
+  "probability_up": 0.351,
+  "source": "backtest",
+  "actual": null,
+  "correct": null
+ },
+ {
+  "date": "2026-12-08",
+  "prediction": "DOWN",
+  "probability_up": 0.41,
+  "source": "backtest",
+  "actual": null,
+  "correct": null
+ },
+ {
+  "date": "2026-12-09",
+  "prediction": "DOWN",
+  "probability_up": 0.321,
+  "source": "live",
+  "actual": null,
+  "correct": null
+ }
+]

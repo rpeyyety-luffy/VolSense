@@ -19,6 +19,19 @@ const BACKGROUND = 0x0b1220;       // same navy as the banner in style.css
 
 let waveHeight = 0.5;  // replaced by today's VIX below
 let waveSpeed = 0.6;
+let activeMarket = document.documentElement.dataset.market || "india";
+let predictionData = null;
+
+function updateForMarket() {
+  if (!predictionData) return;
+  const data = activeMarket === "us" ? predictionData.us : predictionData;
+  if (!data) return;
+  const level = Math.min(Math.max((data.vix - 10) / 20, 0), 1);
+  waveHeight = 0.25 + 0.75 * level;
+  waveSpeed = 0.4 + 0.8 * level;
+  material.color.set(data.prediction === "UP" ? 0xff5c5c : 0x3ddc97);
+  if (reduceMotion) updateWave(0);
+}
 
 // 1. Scene (the 3D world), camera (our viewpoint), renderer (draws onto the canvas)
 const scene = new THREE.Scene();
@@ -76,12 +89,14 @@ function animate(ms) {
 fetch("prediction.json", { cache: "no-store" })
   .then((response) => response.json())
   .then((data) => {
-    const level = Math.min(Math.max((data.vix - 10) / 20, 0), 1);  // VIX 10..30 -> 0..1
-    waveHeight = 0.25 + 0.75 * level;
-    waveSpeed = 0.4 + 0.8 * level;
-    material.color.set(data.prediction === "UP" ? 0xff5c5c : 0x3ddc97);  // red UP, green DOWN
-    if (reduceMotion) updateWave(0);   // draw once more with the real values
+    predictionData = data;
+    updateForMarket();
   })
   .catch(() => {});   // no data -> keep the default calm green wave; nothing breaks
+
+document.addEventListener("marketchange", (event) => {
+  activeMarket = event.detail.market;
+  updateForMarket();
+});
 
 if (reduceMotion) updateWave(0); else requestAnimationFrame(animate);

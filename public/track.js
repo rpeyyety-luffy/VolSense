@@ -70,3 +70,49 @@ fetch("track_record.json", { cache: "no-store" })
   .then(function (response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
   .then(showTrackRecord)
   .catch(function (error) { console.error(error); });   // no file yet: the card just stays hidden
+
+function showUsTrackRecord(log) {
+  const recent = log.slice(-SHOW_LAST);
+  const decided = recent.filter(function (entry) { return entry.correct !== null; });
+  if (!decided.length) return;
+  const right = decided.filter(function (entry) { return entry.correct; }).length;
+  const baseline = decided.filter(function (entry) { return entry.actual === "DOWN"; }).length;
+  const live = recent.filter(function (entry) { return entry.source === "live"; }).length;
+  const liveText = live === 1 ? "1 recent call is live." : live + " recent calls are live.";
+  document.getElementById("us-track-score").textContent = right + " / " + decided.length + " right";
+  document.getElementById("us-track-summary").textContent =
+    right + " of " + decided.length + " decided calls right (" +
+    Math.round(right / decided.length * 100) + "%); always guessing DOWN would get " +
+    baseline + " right. " + liveText;
+  const strip = document.getElementById("us-track-strip");
+  recent.forEach(function (entry) {
+    const result = status(entry), cell = document.createElement("div");
+    const date = new Date(entry.date + "T12:00:00Z").toLocaleDateString("en-US",
+      { day: "numeric", month: "short", timeZone: "UTC" });
+    cell.className = "track-cell " + result.cls + (entry.source === "backtest" ? " backtest" : "");
+    cell.textContent = result.mark;
+    cell.title = date + ": " + entry.prediction + ", " + result.text;
+    cell.setAttribute("role", "listitem");
+    strip.appendChild(cell);
+  });
+  const body = document.getElementById("us-track-table-body");
+  recent.slice().reverse().forEach(function (entry) {
+    const result = status(entry), row = document.createElement("tr");
+    const date = new Date(entry.date + "T12:00:00Z").toLocaleDateString("en-US",
+      { day: "numeric", month: "short", timeZone: "UTC" });
+    [date, entry.prediction + " (" + Math.round(entry.probability_up * 100) + "%)",
+     entry.actual || "–", result.mark + " " + result.text,
+     entry.source === "backtest" ? "Back-tested" : "Live"].forEach(function (text) {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+  document.getElementById("us-track-card").hidden = false;
+}
+
+fetch("us_track_record.json", { cache: "no-store" })
+  .then(function (response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
+  .then(showUsTrackRecord)
+  .catch(function (error) { console.error(error); });
