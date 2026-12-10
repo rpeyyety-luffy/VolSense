@@ -134,6 +134,7 @@ main, footer { max-width: 1200px; margin: 0 auto; }
   align-items: start;   /* WHY: chat column stays short, so "sticky" has room to work */
 }
 .content { min-width: 0; }   /* lets the cards shrink below their contents' min-content width */
+<<<<<<< HEAD
 .content [data-market][hidden] { display: none !important; }
 .market-tabs {
   display: flex;
@@ -162,6 +163,8 @@ main, footer { max-width: 1200px; margin: 0 auto; }
   box-shadow: var(--shadow);
 }
 .market-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+=======
+>>>>>>> ad67c9cdf360ccf34e598e0f7f8f9ad66a8b0681
 
 /* 3. Banner: full width, dark navy, the 3D wave canvas behind the text */
 .hero {
