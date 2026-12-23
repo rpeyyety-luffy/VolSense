@@ -318,5 +318,13 @@
   "source": "live",
   "actual": null,
   "correct": null
+ },
+ {
+  "date": "2026-12-23",
+  "prediction": "UP",
+  "probability_up": 0.533,
+  "source": "live",
+  "actual": null,
+  "correct": null
  }
 ]
