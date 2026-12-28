@@ -321,7 +321,7 @@
   "vix_change_5d_pct": -10.6,
   "nifty_return_5d_pct": -1.5,
   "strength": "moderate",
-  "explanation": "India VIX sits at 12.66 today, down 13.4% from its 20-day average and dropping 10.6% over the last five days while the Nifty 50 slipped 1.5%. Our model gives a moderate signal that India VIX is more likely to rise over the next five trading days with a 56% probability. For option buyers, higher volatility can increase option premium, which is the price you pay to buy an option. For option sellers, a rising VIX can increase risk because higher volatility drives up option prices. Educational, not financial advice.",
+  "explanation": "India VIX is currently at 12.66, which is 13.4 percent below its 20-day average and down 10.6 percent over the last 5 days while the Nifty 50 fell 1.5 percent. Our model gives a 56 percent probability that the VIX will rise over the next 5 trading days, though this moderate signal means the outlook is uncertain. For option buyers, a rising VIX can increase option premium, which is the price you pay to buy an option. For option sellers, a rising VIX can be risky because higher volatility often drives up option prices and works against your short positions. Educational, not financial advice.",
   "explanation_date": "2026-12-24",
   "explanation_is_fresh": true,
   "history": [
@@ -1292,7 +1292,7 @@
     "vix_change_5d_pct": -27.3,
     "sp500_return_5d_pct": 3.3,
     "strength": "weak",
-    "explanation": "The current Cboe VIX is 14.82, which is 28.5% below its 20-day average. Because the signal is weak, the outlook is uncertain, though there is a 54% chance the VIX will rise over the next five US trading sessions. Option buyers purchase contracts for the right to buy or sell an asset, and they generally benefit when volatility rises because it increases option prices. Conversely, option sellers, who write and issue contracts to collect upfront income, typically prefer falling volatility because it lowers option prices over time. VIX measures market volatility, representing the expected price fluctuations of the S&P 500. Educational, not financial advice.",
+    "explanation": "The current outlook is uncertain because the volatility signal is weak. The Cboe VIX, which measures expected stock market fluctuation, sits at 14.82 and is more likely to rise over the next five US trading sessions with a 54% chance. When volatility rises, options generally become more expensive. Option buyers benefit when volatility rises because the value of their contracts increases, while option sellers face higher risk. Conversely, falling volatility reduces the value of options, helping sellers while hurting buyers. Educational, not financial advice.",
     "explanation_date": "2026-12-24",
     "explanation_is_fresh": true,
     "history": [
@@ -1932,5 +1932,5 @@
       "high_above": 21.14
     }
   },
-  "updated_at": "2026-12-25 22:59 IST"
+  "updated_at": "2026-12-29 02:50 IST"
 }
